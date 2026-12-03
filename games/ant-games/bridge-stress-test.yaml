@@ -1,0 +1,12 @@
+title: Bridge Stress Test
+play_url: https://antgames.ai/play/bridge-stress-test/
+description: Draw truss bridges of timber, rope, iron, and steel across 60 model-railway levels, run trains over them, and watch live stress colours and slow-motion failure replays.
+genre: simulation
+tags: [bridge-builder, physics, trains, engineering, sandbox, daily]
+mobile: true
+multiplayer: none
+ai: [code, art, audio, text]
+ads: unknown
+purchases: unknown
+stage: "1.0"
+added: 2026-12-03
