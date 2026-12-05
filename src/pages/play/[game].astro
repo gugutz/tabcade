@@ -44,7 +44,7 @@ const more = [
         </div>
       </div>
       <template>
-        <iframe src={game.embedUrl} title={`Play ${game.title}`} allow={`autoplay; fullscreen; clipboard-write; ${gamepad}`} allowfullscreen></iframe>
+        <iframe src={game.embedUrl} title={`Play ${game.title}`} allow={`autoplay; fullscreen; clipboard-write; accelerometer; gyroscope; screen-wake-lock; web-share; payment; encrypted-media; storage-access; ${gamepad}`} allowfullscreen></iframe>
       </template>
     </div>
     <p class="player-links">
