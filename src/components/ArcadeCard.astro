@@ -1,0 +1,39 @@
+---
+import { Image } from 'astro:assets';
+import type { ArcadeGame } from '../arcade';
+
+interface Props { game: ArcadeGame }
+const { game } = Astro.props;
+const searchText = [game.title, game.developer, game.genreLabel, game.description].join(' ').toLowerCase();
+---
+<li
+  class="card arcade-card"
+  data-id={game.id}
+  data-text={searchText}
+  data-genre={game.genre}
+  data-mobile={game.mobile ? '1' : ''}
+  data-multiplayer={game.multiplayer ? '1' : ''}
+  data-noads={game.adFree ? '1' : ''}
+>
+  <a href={game.path} class="game-link">
+    <Image src={game.cover} alt="" width={480} loading="lazy" />
+    <span class="game-details">
+      <span class="game-title">{game.title}</span>
+      <span class="muted game-genre">{game.genreLabel}</span>
+    </span>
+    <span class="play-mark" aria-hidden="true">▶</span>
+  </a>
+  <button class="btn ghost" type="button" data-save={game.id} aria-pressed="false" aria-label={`Save ${game.title} to your library`}>Save</button>
+</li>
+
+<style>
+  .arcade-card { min-width: 0; display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+  .game-link { position: relative; display: grid; flex: 1; grid-template-rows: auto 1fr; color: var(--text); text-decoration: none; border-radius: 12px; }
+  img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 11px 11px 0 0; }
+  .game-details { display: grid; align-content: start; gap: 3px; padding: 12px 38px 14px 12px; }
+  .game-title { font: 750 1.15rem/1.1 var(--display); overflow-wrap: anywhere; }
+  .game-genre { font-size: .875rem; }
+  .play-mark { position: absolute; bottom: 15px; right: 13px; color: var(--coin); font-size: .75rem; }
+  .game-link:hover { box-shadow: 0 0 0 1px var(--coin); }
+  .btn { align-self: flex-start; margin: 0 12px 12px; padding: 6px 12px; }
+</style>

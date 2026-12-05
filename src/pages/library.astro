@@ -1,6 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
 import Card from '../components/Card.astro';
+import ArcadeCard from '../components/ArcadeCard.astro';
+import { arcadeGames } from '../arcade';
 import { games } from '../games';
 ---
 <Base title="My library" description="Games you saved to play later, on any device with your library link.">
@@ -13,8 +15,11 @@ import { games } from '../games';
       <button class="btn" type="button" id="copy">Copy link</button>
     </div>
   </section>
-  <p id="empty" class="muted">Nothing saved yet. Use “Save” on any game in the <a href="/">catalog</a>.</p>
-  <ul class="grid" id="list">{games.map((g) => <Card game={g} />)}</ul>
+  <p id="empty" class="muted">Nothing saved yet. Find a game in the <a href="/">arcade</a> or browse the <a href="/indies">indie catalog</a>.</p>
+  <ul class="grid" id="list" hidden>
+    {arcadeGames.map((game) => <ArcadeCard game={game} />)}
+    {games.map((g) => <Card game={g} />)}
+  </ul>
 </Base>
 
 <script is:inline>
@@ -28,6 +33,7 @@ import { games } from '../games';
     let n = 0;
     document.querySelectorAll('#list > .card').forEach((c) => { c.hidden = !ids.includes(c.dataset.id); n += !c.hidden; });
     document.getElementById('empty').hidden = n > 0;
+    document.getElementById('list').hidden = n === 0;
   });
   document.getElementById('copy').addEventListener('click', async (e) => {
     const url = document.getElementById('url');

@@ -1,7 +1,8 @@
 import type { APIRoute } from 'astro';
+import { arcadeGames } from '../arcade';
 import { developers, games } from '../games';
 
-const pages = ['/', '/library', '/about', ...games.map((g) => `/games/${g.id}`), ...developers.map((d) => `/dev/${d.id}`)];
+const pages = ['/', '/indies', '/library', '/about', ...arcadeGames.map((g) => g.path), ...games.map((g) => `/games/${g.id}`), ...developers.map((d) => `/dev/${d.id}`)];
 
 export const GET: APIRoute = ({ site }) => {
   const urls = pages.map((p) => `<url><loc>${new URL(p, site)}</loc></url>`).join('');

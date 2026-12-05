@@ -1,11 +1,12 @@
 ---
 import { SITE_NAME } from '../games';
 interface Props { title?: string; description?: string; image?: string }
-const { title, description = 'A free, hand-curated catalog of indie browser games that showed up on Reddit and elsewhere, with credit to every developer.', image } = Astro.props;
+const { title, description = 'Play free browser games at Tabcade and discover indie games from small studios and solo developers.', image } = Astro.props;
 const fullTitle = title ? `${title} · ${SITE_NAME}` : SITE_NAME;
 const canonical = new URL(Astro.url.pathname.replace(/(index)?\.html$/, ''), Astro.site);
-const current = canonical.pathname;
-const nav = [['/', 'Catalog'], ['/library', 'My library'], ['/about', 'About']];
+const path = canonical.pathname;
+const current = path.startsWith('/play/') ? '/' : /^\/(games|dev)\//.test(path) ? '/indies' : path;
+const nav = [['/', 'Arcade'], ['/indies', 'Indies'], ['/library', 'My library'], ['/about', 'About']];
 ---
 <!doctype html>
 <html lang="en">
@@ -36,10 +37,7 @@ const nav = [['/', 'Catalog'], ['/library', 'My library'], ['/about', 'About']];
       </nav>
     </header>
     <main><slot /></main>
-    <footer>
-      Free, no ads, no login, no cookies. Every game belongs to its developer; “Play” opens their site.
-      <a href="/about">Add or remove a game</a>
-    </footer>
+    <footer><a href="/about#add">Add or remove an indie game</a> · <a href="/about#privacy">Privacy</a></footer>
     <script is:inline>
       // Library = list of game ids. localStorage is the working copy; with a secret key it is also
       // synced to /api/library/<key> so the same link opens it on any device. Works offline/without storage.
@@ -65,14 +63,16 @@ const nav = [['/', 'Catalog'], ['/library', 'My library'], ['/about', 'About']];
           document.dispatchEvent(new CustomEvent('library', { detail: { ids, key: get(LINK) } }));
         };
         const sync = async () => {
-          const linked = new URLSearchParams(location.hash.slice(1)).get('k');
+          const incoming = location.hash;
+          const linked = new URLSearchParams(incoming.slice(1)).get('k');
           if (linked) {
             // Opened a library link: merge this device's games into it and adopt the key.
-            history.replaceState(null, '', location.pathname + location.search);
             try {
               const { ids } = await api(linked);
+              if (location.hash !== incoming) return;
               write([...new Set([...ids, ...read()])]);
               set(LINK, linked);
+              history.replaceState(null, '', location.pathname + location.search);
               await push(linked);
             } catch {}
           } else if (get(LINK)) {
@@ -92,6 +92,9 @@ const nav = [['/', 'Catalog'], ['/library', 'My library'], ['/about', 'About']];
           push(get(LINK));
         });
         window.addEventListener('storage', paint);
+        window.addEventListener('hashchange', () => {
+          if (new URLSearchParams(location.hash.slice(1)).has('k')) sync();
+        });
         // After page scripts (rendered after this one) have registered their 'library' listeners.
         document.addEventListener('DOMContentLoaded', () => { paint(); sync(); });
       })();
@@ -121,7 +124,7 @@ const nav = [['/', 'Catalog'], ['/library', 'My library'], ['/about', 'About']];
   .top { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; justify-content: space-between; max-width: 1180px; margin: 0 auto; padding: 18px 16px; }
   .brand { font: 800 1.5rem/1 var(--display); letter-spacing: -.02em; text-decoration: none; color: var(--text); display: flex; align-items: center; gap: 10px; }
   .brand::before { content: ''; width: 14px; height: 22px; border-radius: 3px; background: var(--coin); box-shadow: 4px 4px 0 #ff5d8f; }
-  .top nav { display: flex; gap: 6px; }
+  .top nav { display: flex; flex-wrap: wrap; gap: 6px; }
   .top nav a { color: var(--muted); text-decoration: none; padding: 6px 12px; border-radius: 999px; }
   .top nav a:hover { color: var(--text); }
   .top nav a[aria-current] { color: var(--text); background: var(--raise); }

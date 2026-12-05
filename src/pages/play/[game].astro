@@ -1,0 +1,107 @@
+---
+import { Image } from 'astro:assets';
+import ArcadeCard from '../../components/ArcadeCard.astro';
+import Base from '../../layouts/Base.astro';
+import { arcadeGames, type ArcadeGame } from '../../arcade';
+
+export const getStaticPaths = () => arcadeGames.map((game) => ({ params: { game: game.slug }, props: { game } }));
+
+const { game } = Astro.props as { game: ArcadeGame };
+const isPlaygama = game.provider === 'Playgama';
+const playerNote = {
+  Playgama: 'Hosted by Playgama, which may show ads and use cookies.',
+  'doom-web': 'Hosted on GitHub Pages. The first load transfers about 35 MB.',
+  Tabcade: 'Hosted by Tabcade. Your progress is saved in this browser.',
+}[game.provider];
+// An iframe permission defaults to the source origin; allow the publisher's redirect too.
+const gamepad = game.playerRedirectOrigin ? `gamepad 'src' ${game.playerRedirectOrigin}` : 'gamepad';
+const otherGames = arcadeGames.filter((other) => other.id !== game.id);
+const more = [
+  ...otherGames.filter((other) => other.genre === game.genre),
+  ...otherGames.filter((other) => other.genre !== game.genre),
+].slice(0, 4);
+---
+<Base title={game.title} description={game.description} image={game.cover.src}>
+  <a href="/">← Back to the arcade</a>
+
+  <article>
+    <header class="game-header">
+      <div>
+        <h1>{game.title}</h1>
+        <p class="muted">{game.genreLabel} · by {game.developer}</p>
+      </div>
+      <button class="btn ghost" type="button" data-save={game.id} aria-pressed="false">Save</button>
+    </header>
+
+    <div class:list={['player', { 'player-2048': game.slug === '2048' }]} data-player>
+      <div class="player-cover">
+        <Image src={game.cover} alt="" width={1200} priority />
+        <div class="player-intro">
+          <button class="btn" type="button" data-start hidden>Start game</button>
+          <noscript><a class="btn" href={game.sourceUrl}>Open web player ↗</a></noscript>
+          <p>{playerNote}</p>
+        </div>
+      </div>
+      <template>
+        <iframe src={game.embedUrl} title={`Play ${game.title}`} allow={`autoplay; fullscreen; ${gamepad}`} allowfullscreen></iframe>
+      </template>
+    </div>
+    <p class="player-links">
+      <a href={game.sourceUrl} target="_blank" rel="noopener">{isPlaygama ? 'Open on Playgama ↗' : 'Open web player ↗'}</a>
+      {isPlaygama && <a href="https://playgama.com/confidential" target="_blank" rel="noopener">Playgama privacy ↗</a>}
+      {game.sourceCodeUrl && <a href={game.sourceCodeUrl} target="_blank" rel="noopener">Source code ↗</a>}
+      {game.license && <a href={game.license.url}>{game.license.name}</a>}
+    </p>
+
+    <div class="instructions">
+      <p>{game.description}</p>
+      <h2>How to play</h2>
+      <p>{game.controls}</p>
+    </div>
+  </article>
+
+  <section aria-labelledby="more-title">
+    <h2 id="more-title">More games</h2>
+    <ul class="grid">{more.map((other) => <ArcadeCard game={other} />)}</ul>
+  </section>
+</Base>
+
+<script>
+  const player = document.querySelector('[data-player]');
+  const start = player?.querySelector<HTMLButtonElement>('[data-start]');
+  const frame = player?.querySelector('template')?.content.firstElementChild;
+
+  if (player && start && frame instanceof HTMLIFrameElement) {
+    start.hidden = false;
+    start.addEventListener('click', () => {
+      player.replaceChildren(frame);
+      frame.focus();
+    }, { once: true });
+  }
+</script>
+
+<style>
+  .game-header { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; justify-content: space-between; margin-bottom: 16px; }
+  .game-header p { margin: 0; }
+  .player { position: relative; display: grid; width: 100%; aspect-ratio: 16 / 9; min-height: 240px; overflow: hidden; background: #100d1c; border: 1px solid var(--line); border-radius: 14px; }
+  .player-cover { position: relative; display: grid; place-items: center; min-width: 0; }
+  .player-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .38; }
+  .player-intro { position: relative; max-width: 35ch; margin: 12px; padding: 16px; background: #171027ed; text-align: center; border-radius: 10px; }
+  .player-intro p { margin: 12px 0 0; font-size: .875rem; }
+  iframe { width: 100%; height: 100%; border: 0; }
+  iframe:focus-visible { outline-offset: -4px; }
+  .player-2048:has(iframe) { aspect-ratio: auto; height: 720px; background: #faf8ef; }
+  .player-links { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 8px; font-size: .875rem; }
+  .instructions { max-width: 66ch; }
+  .instructions h2 { margin-top: 20px; }
+  .instructions p { margin: 8px 0 0; }
+
+  @media (max-width: 600px) {
+    .player { min-height: 320px; }
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  }
+
+  @media (max-width: 554px) {
+    .player-2048:has(iframe) { height: 540px; }
+  }
+</style>

@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro';
+import Card from '../components/Card.astro';
+import GameFilters from '../components/GameFilters.astro';
+import { games, genres } from '../games';
+---
+<Base title="Indie discovery" description="Discover indie browser games shared on Reddit and Hacker News. Follow each listing to the developer's site to play.">
+  <h1>Indie discovery</h1>
+  <p class="muted lede">Find browser games shared on Reddit, Hacker News and elsewhere. Play each game on its developer’s site.</p>
+
+  <div data-game-catalog>
+    <GameFilters {genres} count={games.length} />
+    <ul class="grid" data-filter-list>{games.map((g) => <Card game={g} />)}</ul>
+  </div>
+</Base>
+
+<style>
+  .lede { max-width: 62ch; font-size: 1.0625rem; }
+</style>

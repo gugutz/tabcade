@@ -1,0 +1,72 @@
+---
+interface Props {
+  genres: readonly (readonly [string, string])[];
+  count: number;
+  showAi?: boolean;
+}
+const { genres, count, showAi = true } = Astro.props;
+const options = [
+  ['mobile', 'Plays on mobile'],
+  ['multiplayer', 'Multiplayer'],
+  ...(showAi ? [['ai', 'Made with AI']] : []),
+  ['noneeds', 'Nothing to bring'],
+  ['noads', 'No ads'],
+];
+---
+<form class="filters" role="search" data-game-filters>
+  <input type="search" name="q" placeholder="Search title, author, tag…" aria-label="Search games" />
+  <select name="genre" aria-label="Genre">
+    <option value="">All genres</option>
+    {genres.map(([id, label]) => <option value={id}>{label}</option>)}
+  </select>
+  {options.map(([name, label]) => <label class="toggle"><input type="checkbox" name={name} /> {label}</label>)}
+</form>
+<p class="muted" aria-live="polite" data-filter-count>{count} games</p>
+<p class="muted" data-filter-empty hidden>No game matches these filters.</p>
+
+<script>
+  for (const catalog of document.querySelectorAll('[data-game-catalog]')) {
+    const form = catalog.querySelector<HTMLFormElement>('[data-game-filters]');
+    const count = catalog.querySelector('[data-filter-count]');
+    const empty = catalog.querySelector<HTMLElement>('[data-filter-empty]');
+    const cards = catalog.querySelectorAll<HTMLElement>('[data-filter-list] > .card');
+    if (!form || !count || !empty) continue;
+
+    const apply = (filters: FormData) => {
+      const query = String(filters.get('q') || '').toLowerCase().trim();
+      const genre = filters.get('genre');
+      let matches = 0;
+
+      for (const card of cards) {
+        const data = card.dataset;
+        const visible = (!query || data.text?.includes(query))
+          && (!genre || data.genre === genre)
+          && (!filters.has('mobile') || data.mobile === '1')
+          && (!filters.has('multiplayer') || data.multiplayer === '1')
+          && (!filters.has('ai') || data.ai === '1')
+          && (!filters.has('noneeds') || !data.needs)
+          && (!filters.has('noads') || data.noads === '1');
+        card.hidden = !visible;
+        if (visible) matches += 1;
+      }
+
+      count.textContent = `${matches} of ${cards.length} games`;
+      empty.hidden = matches > 0;
+    };
+
+    form.addEventListener('submit', (event) => event.preventDefault());
+    form.addEventListener('input', () => apply(new FormData(form)));
+    apply(new FormData(form));
+  }
+</script>
+
+<style>
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 20px 0 8px; }
+  .filters input[type=search], .filters select { font: inherit; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--text); }
+  .filters input[type=search] { flex: 1 1 220px; min-width: 0; }
+  .toggle { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: var(--card); box-shadow: 0 0 0 1px var(--line); cursor: pointer; font-size: .9375rem; }
+  .toggle input { accent-color: var(--coin); margin: 0; }
+  .toggle:has(:checked) { background: var(--coin); color: var(--coin-text); box-shadow: none; }
+  .toggle:has(:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+  p { margin: 8px 0; }
+</style>

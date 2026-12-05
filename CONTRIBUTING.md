@@ -1,6 +1,6 @@
-# Adding your games
+# Adding indie games
 
-The catalog is a folder of small YAML files, one per game. Anyone can add a game with a pull request; a maintainer reviews it before it goes live.
+The indie catalog is a folder of small YAML files. Anyone can submit a game for indie discovery with a pull request. The listings link to the developer’s site to play.
 
 ```
 games/
@@ -28,7 +28,7 @@ links:                            # optional, up to 5 other profiles
 
 ```yaml
 title: My First Game                       # required
-play_url: https://guguts.itch.io/my-first-game   # required, https. "Play" opens this; games are never embedded here
+play_url: https://guguts.itch.io/my-first-game   # required, https. "Play" opens this link on the developer's site
 page_url: https://guguts.itch.io/my-first-game   # optional, info/store page if different from play_url
 source_url: https://www.reddit.com/r/WebGames/comments/...  # optional, where it was announced
 source_code: https://github.com/guguts/my-first-game        # optional, if the code is public

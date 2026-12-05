@@ -1,8 +1,14 @@
-# Épico: catálogo de jogos indie de navegador
+# Épico do Tabcade
 
-> Para continuar: "continua o trabalho do épico dos jogos indie" e aponte para este arquivo.
+## Fliperama online com publicidade
 
-## Próxima ação
+- **Próxima ação.** Preparar a publicação dos 19 jogos após validar partidas no celular. A prévia com D1 local está em `http://localhost:4330/`. Para monetizar os players, cadastrar o titular no [Playgama Partners](https://widgets.playgama.com/account/login) e definir `PUBLIC_PLAYGAMA_CLID` no ambiente do build. Os anúncios da vitrine e da descoberta indie usam o cadastro separado no AdSense.
+- **Estado em 5 de dezembro de 2026.** O fliperama local tem 19 jogos. O lote acrescentou Tower Defense, Scoop Empire, MR RACER – Car Racing, Bubble Boom e o 2048 original hospedado pelo Tabcade com licença MIT. Build de 214 páginas. Os quatro players da Playgama abriram dentro do Tabcade. MR RACER chegou ao menu após permitir o controle de jogo no domínio oficial para o qual a Playgama redireciona. O 2048 respondeu ao teclado e ao toque simulado a 320 px e restaurou o tabuleiro ao recarregar. Os cinco favoritos foram recuperados pelo link da biblioteca em outra sessão. Os 96 indies continuam com links para os desenvolvedores. A produção segue no catálogo anterior.
+- **A verificar.** Partidas completas nos títulos da Playgama, controles em aparelho móvel real, atribuição e pagamento com o `CLID` correto e configuração de privacidade e anúncios para o público do site. O contrato público informa 40% da receita líquida e mínimo de US$ 100. [Termos da Playgama](https://playgama.com/br/termos-de-uso). [ECA Digital](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/l15211.htm).
+
+## Histórico do catálogo comunitário
+
+### Próximas ações registradas na fase do catálogo
 
 1. **Dona:** quando o pi5 voltar, avisar para comparar o `indie.json` de lá com o do GitHub (`gugutz/tau-control`, commit `4fa1db5`, 31/10). Se houver jogos novos, viram manifestos.
 2. **Dona:** escolher o nome e registrar o domínio. Depois: renomear a pasta, trocar `SITE_NAME` em `src/games.ts`, `site` em `astro.config.mjs`, `public/robots.txt` e `name` em `package.json`/`wrangler.jsonc`.

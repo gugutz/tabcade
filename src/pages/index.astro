@@ -1,62 +1,71 @@
 ---
+import { Image } from 'astro:assets';
+import ArcadeCard from '../components/ArcadeCard.astro';
+import GameFilters from '../components/GameFilters.astro';
 import Base from '../layouts/Base.astro';
-import Card from '../components/Card.astro';
-import { games, genres } from '../games';
-const flags = [['mobile', 'Plays on mobile'], ['multiplayer', 'Multiplayer'], ['ai', 'Made with AI'], ['noneeds', 'Nothing to bring'], ['noads', 'No ads']];
+import { arcadeGames, arcadeGenres } from '../arcade';
+
+const [featured] = arcadeGames;
 ---
 <Base>
-  <h1>Browser games that scrolled past.</h1>
-  <p class="muted lede">Small indie games people posted on Reddit and elsewhere, kept here so you can still find them. Every one is free to play in your browser and credited to its developer.</p>
+  <h1>Browser arcade</h1>
 
-  <form class="filters" role="search" onsubmit="return false">
-    <input type="search" name="q" placeholder="Search title, author, tag…" aria-label="Search games" />
-    <select name="genre" aria-label="Genre">
-      <option value="">All genres</option>
-      {genres.map(([id, label]) => <option value={id}>{label}</option>)}
-    </select>
-    {flags.map(([name, label]) => <label class="toggle"><input type="checkbox" name={name} /> {label}</label>)}
-  </form>
-  <p class="muted" aria-live="polite" id="shown">{games.length} games</p>
+  <section class="feature" aria-labelledby="feature-title">
+    <div class="feature-copy">
+      <p class="category">{featured.genreLabel}</p>
+      <h2 id="feature-title">{featured.title}</h2>
+      <p class="feature-description">{featured.description}</p>
+      <div class="feature-actions">
+        <a class="btn" href={featured.path}>Play {featured.title}</a>
+        <button class="btn ghost" type="button" data-save={featured.id} aria-pressed="false" aria-label={`Save featured ${featured.title} to your library`}>Save</button>
+      </div>
+    </div>
+    <Image
+      class="feature-art"
+      src={featured.cover}
+      alt=""
+      width={1200}
+      widths={[480, 720, 960, 1200]}
+      sizes="(max-width: 680px) 100vw, 65vw"
+      priority
+    />
+  </section>
 
-  <ul class="grid" id="list">{games.map((g) => <Card game={g} />)}</ul>
-  <p id="empty" class="muted" hidden>No game matches these filters.</p>
+  <section aria-labelledby="shelf-title" data-game-catalog>
+    <h2 id="shelf-title">All games</h2>
+    <GameFilters genres={arcadeGenres} count={arcadeGames.length} showAi={false} />
+    <ul class="arcade-grid" data-filter-list>{arcadeGames.map((game) => <ArcadeCard game={game} />)}</ul>
+  </section>
+
+  <section class="indie-link" aria-labelledby="indies-title">
+    <div>
+      <h2 id="indies-title">Indie discovery</h2>
+      <p class="muted">Find browser games shared by small studios and solo developers.</p>
+    </div>
+    <a class="btn ghost" href="/indies">Browse indie games</a>
+  </section>
 </Base>
 
-<script is:inline>
-  (() => {
-    const form = document.querySelector('.filters');
-    const cards = [...document.querySelectorAll('#list > .card')];
-    const apply = () => {
-      const f = new FormData(form);
-      const q = (f.get('q') || '').toLowerCase().trim();
-      let n = 0;
-      for (const c of cards) {
-        const d = c.dataset;
-        const ok = (!q || d.text.includes(q))
-          && (!f.get('genre') || d.genre === f.get('genre'))
-          && (!f.get('mobile') || d.mobile)
-          && (!f.get('multiplayer') || d.multiplayer)
-          && (!f.get('ai') || d.ai)
-          && (!f.get('noneeds') || !d.needs)
-          && (!f.get('noads') || d.noads); // only games confirmed ad-free
-        c.hidden = !ok; // ok may be a string (dataset value)
-        n += ok ? 1 : 0;
-      }
-      document.getElementById('shown').textContent = `${n} of ${cards.length} games`;
-      document.getElementById('empty').hidden = n > 0;
-    };
-    form.addEventListener('input', apply);
-    apply();
-  })();
-</script>
-
 <style>
-  .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 24px 0 8px; }
-  .filters input[type=search], .filters select { font: inherit; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--text); }
-  .filters input[type=search] { flex: 1 1 260px; }
-  .lede { max-width: 62ch; font-size: 1.0625rem; }
-  .toggle { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: var(--card); box-shadow: 0 0 0 1px var(--line); cursor: pointer; font-size: .9375rem; }
-  .toggle input { accent-color: var(--coin); margin: 0; }
-  .toggle:has(:checked) { background: var(--coin); color: var(--coin-text); box-shadow: none; }
-  .toggle:has(:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+  h1 { margin-bottom: 18px; }
+  .feature { position: relative; isolation: isolate; min-height: 325px; display: grid; align-items: center; background: #211533; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+  .feature-copy { position: relative; z-index: 1; max-width: 500px; padding: clamp(20px, 3.2vw, 38px); }
+  .category { margin: 0 0 8px; color: var(--coin); font-weight: 700; }
+  .feature h2 { margin: 0; font-size: clamp(2.6rem, 6.4vw, 4.5rem); font-weight: 800; letter-spacing: -.065em; }
+  .feature-description { margin: 12px 0 22px; max-width: 28ch; color: var(--text); }
+  .feature-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .feature-art { position: absolute; inset: 0 0 0 auto; display: block; width: 73%; height: 100%; object-fit: cover; object-position: 60% center; }
+  .feature::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #211533 24%, #211533eb 36%, #21153325 64%, #21153300 100%); }
+  .arcade-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; padding: 0; margin: 14px 0 0; list-style: none; }
+  .indie-link { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; border-top: 1px solid var(--line); margin-top: 36px; padding-top: 20px; }
+  .indie-link h2, .indie-link p { margin: 0; }
+  .indie-link p { margin-top: 4px; }
+
+  @media (max-width: 680px) {
+    .feature { min-height: 0; align-items: end; }
+    .feature-art { width: 100%; height: auto; aspect-ratio: 16 / 9; }
+    .feature-copy { padding-top: clamp(80px, 25vw, 150px); }
+    .feature::after { background: linear-gradient(0deg, #211533 25%, #211533 40%, #21153366 72%, #21153300 100%); }
+    .arcade-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  }
 </style>

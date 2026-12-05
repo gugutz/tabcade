@@ -2,7 +2,7 @@ import { getCollection } from 'astro:content';
 import { GENRES } from './content.config';
 
 // Site name lives here only; the domain lives in astro.config.mjs and public/robots.txt.
-export const SITE_NAME = 'Indie Web Games'; // placeholder until a name is chosen
+export const SITE_NAME = 'Tabcade';
 
 const devs = new Map((await getCollection('developers')).map((d) => [d.id, d.data]));
 
