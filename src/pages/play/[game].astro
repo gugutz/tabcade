@@ -1,5 +1,6 @@
 ---
 import { Image } from 'astro:assets';
+import AdSlot from '../../components/AdSlot.astro';
 import ArcadeCard from '../../components/ArcadeCard.astro';
 import Base from '../../layouts/Base.astro';
 import { arcadeGames, type ArcadeGame } from '../../arcade';
@@ -11,7 +12,7 @@ const isPlaygama = game.provider === 'Playgama';
 const playerNote = {
   Playgama: 'Hosted by Playgama, which may show ads and use cookies.',
   'doom-web': 'Hosted on GitHub Pages. The first load transfers about 35 MB.',
-  Tabcade: 'Hosted by Tabcade. Your progress is saved in this browser.',
+  Tabcade: game.daily ? 'Made for Tabcade. A new puzzle every day; your progress is saved in this browser.' : 'Hosted by Tabcade. Your progress is saved in this browser.',
 }[game.provider];
 // An iframe permission defaults to the source origin; allow the publisher's redirect too.
 const gamepad = game.playerRedirectOrigin ? `gamepad 'src' ${game.playerRedirectOrigin}` : 'gamepad';
@@ -33,7 +34,7 @@ const more = [
       <button class="btn ghost" type="button" data-save={game.id} aria-pressed="false">Save</button>
     </header>
 
-    <div class:list={['player', { 'player-2048': game.slug === '2048' }]} data-player>
+    <div class:list={['player', { 'player-2048': game.provider === 'Tabcade', 'player-word': game.slug === 'tabword' }]} data-player>
       <div class="player-cover">
         <Image src={game.cover} alt="" width={1200} priority />
         <div class="player-intro">
@@ -43,7 +44,7 @@ const more = [
         </div>
       </div>
       <template>
-        <iframe src={game.embedUrl} title={`Play ${game.title}`} allow={`autoplay; fullscreen; ${gamepad}`} allowfullscreen></iframe>
+        <iframe src={game.embedUrl} title={`Play ${game.title}`} allow={`autoplay; fullscreen; clipboard-write; ${gamepad}`} allowfullscreen></iframe>
       </template>
     </div>
     <p class="player-links">
@@ -59,6 +60,9 @@ const more = [
       <p>{game.controls}</p>
     </div>
   </article>
+
+  {/* Only Tabcade's own games carry AdSense; Playgama players already run their own ads. */}
+  {game.provider === 'Tabcade' && <AdSlot />}
 
   <section aria-labelledby="more-title">
     <h2 id="more-title">More games</h2>
@@ -91,6 +95,7 @@ const more = [
   iframe { width: 100%; height: 100%; border: 0; }
   iframe:focus-visible { outline-offset: -4px; }
   .player-2048:has(iframe) { aspect-ratio: auto; height: 720px; background: #faf8ef; }
+  .player-word:has(iframe) { background: #1b1631; }
   .player-links { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 8px; font-size: .875rem; }
   .instructions { max-width: 66ch; }
   .instructions h2 { margin-top: 20px; }
@@ -103,5 +108,6 @@ const more = [
 
   @media (max-width: 554px) {
     .player-2048:has(iframe) { height: 540px; }
+    .player-word:has(iframe) { height: 720px; }
   }
 </style>

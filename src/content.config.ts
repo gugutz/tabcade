@@ -11,7 +11,7 @@ import { z } from 'astro/zod';
 const url = z.url({ protocol: /^https$/, error: 'must be a full https:// URL' });
 
 export const GENRES = {
-  action: 'Action', adventure: 'Adventure', arcade: 'Arcade', card: 'Card', idle: 'Idle / incremental',
+  action: 'Action', adventure: 'Adventure', arcade: 'Arcade', board: 'Board', card: 'Card', idle: 'Idle / incremental',
   platformer: 'Platformer', puzzle: 'Puzzle', racing: 'Racing', rpg: 'RPG', sandbox: 'Sandbox',
   shooter: 'Shooter', simulation: 'Simulation', sports: 'Sports', strategy: 'Strategy',
   survivors: 'Survivors-like', 'tower-defense': 'Tower defense', exploration: 'Exploration', other: 'Other',

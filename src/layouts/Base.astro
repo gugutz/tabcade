@@ -5,8 +5,8 @@ const { title, description = 'Play free browser games at Tabcade and discover in
 const fullTitle = title ? `${title} · ${SITE_NAME}` : SITE_NAME;
 const canonical = new URL(Astro.url.pathname.replace(/(index)?\.html$/, ''), Astro.site);
 const path = canonical.pathname;
-const current = path.startsWith('/play/') ? '/' : /^\/(games|dev)\//.test(path) ? '/indies' : path;
-const nav = [['/', 'Arcade'], ['/indies', 'Indies'], ['/library', 'My library'], ['/about', 'About']];
+const current = /^\/(play|games|dev)\//.test(path) ? '/' : path;
+const nav = [['/', 'Games'], ['/library', 'My library'], ['/about', 'About']];
 ---
 <!doctype html>
 <html lang="en">

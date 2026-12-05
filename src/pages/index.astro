@@ -1,14 +1,36 @@
 ---
 import { Image } from 'astro:assets';
 import ArcadeCard from '../components/ArcadeCard.astro';
+import AdSlot from '../components/AdSlot.astro';
+import Card from '../components/Card.astro';
 import GameFilters from '../components/GameFilters.astro';
 import Base from '../layouts/Base.astro';
-import { arcadeGames, arcadeGenres } from '../arcade';
+import { arcadeGames } from '../arcade';
+import { games as indies } from '../games';
+import { GENRES } from '../content.config';
 
-const [featured] = arcadeGames;
+const featured = arcadeGames.find((game) => game.slug === 'moto-x3m')!;
+const daily = arcadeGames.filter((game) => game.daily);
+// One catalog: three games that play here, then one indie, until the arcade runs out.
+const arcade = arcadeGames.filter((game) => !game.daily);
+const mixed: ({ kind: 'arcade'; game: (typeof arcade)[number] } | { kind: 'indie'; game: (typeof indies)[number] })[] = [];
+arcade.forEach((game, i) => {
+  mixed.push({ kind: 'arcade', game });
+  if (i % 3 === 2 && indies[(i - 2) / 3]) mixed.push({ kind: 'indie', game: indies[(i - 2) / 3] });
+});
+indies.slice(Math.floor(arcade.length / 3)).forEach((game) => mixed.push({ kind: 'indie', game }));
+const genres = [...new Set([...arcadeGames, ...indies].map((game) => game.genre))]
+  .sort()
+  .map((genre) => [genre, GENRES[genre]] as const);
+const total = arcadeGames.length + indies.length;
 ---
 <Base>
-  <h1>Browser arcade</h1>
+  <h1 class="visually-hidden">Free browser games</h1>
+
+  <section class="today" aria-labelledby="today-title">
+    <h2 id="today-title">Today’s puzzles</h2>
+    <ul class="today-grid">{daily.map((game) => <ArcadeCard game={game} />)}</ul>
+  </section>
 
   <section class="feature" aria-labelledby="feature-title">
     <div class="feature-copy">
@@ -31,23 +53,24 @@ const [featured] = arcadeGames;
     />
   </section>
 
+  <AdSlot />
+
   <section aria-labelledby="shelf-title" data-game-catalog>
     <h2 id="shelf-title">All games</h2>
-    <GameFilters genres={arcadeGenres} count={arcadeGames.length} showAi={false} />
-    <ul class="arcade-grid" data-filter-list>{arcadeGames.map((game) => <ArcadeCard game={game} />)}</ul>
-  </section>
-
-  <section class="indie-link" aria-labelledby="indies-title">
-    <div>
-      <h2 id="indies-title">Indie discovery</h2>
-      <p class="muted">Find browser games shared by small studios and solo developers.</p>
-    </div>
-    <a class="btn ghost" href="/indies">Browse indie games</a>
+    <p class="muted shelf-note">Most games play right here. Games marked <strong>Indie</strong> come from small studios and solo developers and open on their own sites.</p>
+    <GameFilters {genres} count={total} />
+    <ul class="arcade-grid" data-filter-list>
+      {daily.map((game) => <ArcadeCard game={game} />)}
+      {mixed.map((item) => item.kind === 'arcade' ? <ArcadeCard game={item.game} /> : <Card game={item.game} />)}
+    </ul>
   </section>
 </Base>
 
 <style>
-  h1 { margin-bottom: 18px; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .today h2 { margin-top: 8px; }
+  .today-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; padding: 0; margin: 0 0 28px; list-style: none; }
+  .shelf-note { max-width: 70ch; margin: 0; }
   .feature { position: relative; isolation: isolate; min-height: 325px; display: grid; align-items: center; background: #211533; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
   .feature-copy { position: relative; z-index: 1; max-width: 500px; padding: clamp(20px, 3.2vw, 38px); }
   .category { margin: 0 0 8px; color: var(--coin); font-weight: 700; }
@@ -57,15 +80,12 @@ const [featured] = arcadeGames;
   .feature-art { position: absolute; inset: 0 0 0 auto; display: block; width: 73%; height: 100%; object-fit: cover; object-position: 60% center; }
   .feature::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #211533 24%, #211533eb 36%, #21153325 64%, #21153300 100%); }
   .arcade-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; padding: 0; margin: 14px 0 0; list-style: none; }
-  .indie-link { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; border-top: 1px solid var(--line); margin-top: 36px; padding-top: 20px; }
-  .indie-link h2, .indie-link p { margin: 0; }
-  .indie-link p { margin-top: 4px; }
 
   @media (max-width: 680px) {
     .feature { min-height: 0; align-items: end; }
     .feature-art { width: 100%; height: auto; aspect-ratio: 16 / 9; }
     .feature-copy { padding-top: clamp(80px, 25vw, 150px); }
     .feature::after { background: linear-gradient(0deg, #211533 25%, #211533 40%, #21153366 72%, #21153300 100%); }
-    .arcade-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .arcade-grid, .today-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   }
 </style>

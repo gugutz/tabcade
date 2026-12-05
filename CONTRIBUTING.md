@@ -46,7 +46,7 @@ cover: my-first-game.gif                   # optional, image in the same folder,
 added: 2026-11-19                          # required, YYYY-MM-DD (the day you open the PR)
 ```
 
-**Genres:** `action`, `adventure`, `arcade`, `card`, `idle`, `platformer`, `puzzle`, `racing`, `rpg`, `sandbox`, `shooter`, `simulation`, `sports`, `strategy`, `survivors`, `tower-defense`, `exploration`, `other`.
+**Genres:** `action`, `adventure`, `arcade`, `board`, `card`, `idle`, `platformer`, `puzzle`, `racing`, `rpg`, `sandbox`, `shooter`, `simulation`, `sports`, `strategy`, `survivors`, `tower-defense`, `exploration`, `other`.
 
 ## Rules
 

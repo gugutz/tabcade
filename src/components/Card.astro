@@ -1,47 +1,45 @@
 ---
+// Indie game card. Same shape as ArcadeCard so both mix in one grid; the card opens the
+// Tabcade listing, and "Play ↗" goes straight to the developer's site in a new tab.
 import Cover from './Cover.astro';
 import { isAi, searchText, type Game } from '../games';
 interface Props { game: Game }
 const { game: g } = Astro.props;
 ---
 <li
-  class="card"
+  class="card indie-card"
   data-id={g.id}
-  data-text={searchText(g)}
+  data-text={`${searchText(g)} indie`}
   data-genre={g.genre}
+  data-indie="1"
   data-mobile={g.mobile ? '1' : ''}
   data-multiplayer={g.multiplayer !== 'none' ? '1' : ''}
   data-ai={isAi(g) ? '1' : ''}
   data-needs={g.needs ? '1' : ''}
   data-noads={g.ads === false ? '1' : ''}
 >
-  <a href={`/games/${g.id}`} class="cover" tabindex="-1" aria-hidden="true"><Cover game={g} width={520} /></a>
-  <div class="body">
-    <h2><a href={`/games/${g.id}`}>{g.title}</a></h2>
-    <span class="muted by">by <a href={`/dev/${g.devId}`}>{g.dev.name}</a></span>
-    <ul class="chips">
-      {g.cover && <li>{g.genreLabel}</li>}
-      {g.mobile && <li>Mobile</li>}
-      {g.multiplayer !== 'none' && <li>{g.multiplayer === 'local' ? 'Local multiplayer' : 'Online multiplayer'}</li>}
-      {isAi(g) && <li>Made with AI</li>}
-      {g.ads === true && <li>Has ads</li>}
-      {g.needs && <li>Needs {g.needs}</li>}
-    </ul>
-    <div class="actions">
-      <a class="btn" href={g.play_url} target="_blank" rel="noopener">Play ↗</a>
-      <button class="btn ghost" type="button" data-save={g.id} aria-pressed="false">Save</button>
-    </div>
+  <a href={`/games/${g.id}`} class="game-link">
+    <Cover game={g} width={480} />
+    <span class="game-details">
+      <span class="game-title">{g.title}</span>
+      <span class="muted game-genre"><span class="badge">Indie</span> {g.genreLabel} · by {g.dev.name}</span>
+    </span>
+  </a>
+  <div class="actions">
+    <a class="btn" href={g.play_url} target="_blank" rel="noopener" aria-label={`Play ${g.title} on the developer's site (opens in a new tab)`}>Play ↗</a>
+    <button class="btn ghost" type="button" data-save={g.id} aria-pressed="false" aria-label={`Save ${g.title} to your library`}>Save</button>
   </div>
 </li>
 
 <style>
-  .card { background: var(--card); border-radius: 14px; padding: 8px; display: flex; flex-direction: column; box-shadow: 0 0 0 1px var(--line); }
-  .card:hover { box-shadow: 0 0 0 2px hsl(48 100% 62% / .6); }
-  .cover { display: block; text-decoration: none; }
-  .body { display: flex; flex-direction: column; gap: 6px; padding: 10px 8px 6px; flex: 1; }
-  h2 { font-size: 1.25rem; margin: 0; }
-  h2 a { color: var(--text); text-decoration: none; }
-  .by { font-size: .875rem; }
-  .actions { display: flex; gap: 8px; margin-top: auto; padding-top: 8px; }
-  .actions .btn { padding: 7px 14px; font-size: .9375rem; }
+  .indie-card { min-width: 0; display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+  .game-link { display: grid; flex: 1; grid-template-rows: auto 1fr; color: var(--text); text-decoration: none; border-radius: 12px; }
+  .game-link :global(.thumb) { border-radius: 11px 11px 0 0; }
+  .game-details { display: grid; align-content: start; gap: 3px; padding: 12px 12px 10px; }
+  .game-title { font: 750 1.15rem/1.1 var(--display); overflow-wrap: anywhere; }
+  .game-genre { font-size: .875rem; }
+  .badge { display: inline-block; padding: 0 6px; border-radius: 5px; background: #ff5d8f; color: #2a0614; font-size: .75rem; font-weight: 700; }
+  .game-link:hover { box-shadow: 0 0 0 1px var(--coin); }
+  .actions { display: flex; gap: 8px; margin: 0 12px 12px; }
+  .actions .btn { padding: 6px 12px; }
 </style>

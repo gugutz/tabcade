@@ -6,6 +6,8 @@ interface Props {
 }
 const { genres, count, showAi = true } = Astro.props;
 const options = [
+  ['daily', 'Daily'],
+  ['indie', 'Indie'],
   ['mobile', 'Plays on mobile'],
   ['multiplayer', 'Multiplayer'],
   ...(showAi ? [['ai', 'Made with AI']] : []),
@@ -41,6 +43,8 @@ const options = [
         const data = card.dataset;
         const visible = (!query || data.text?.includes(query))
           && (!genre || data.genre === genre)
+          && (!filters.has('daily') || data.daily === '1')
+          && (!filters.has('indie') || data.indie === '1')
           && (!filters.has('mobile') || data.mobile === '1')
           && (!filters.has('multiplayer') || data.multiplayer === '1')
           && (!filters.has('ai') || data.ai === '1')
@@ -53,6 +57,13 @@ const options = [
       count.textContent = `${matches} of ${cards.length} games`;
       empty.hidden = matches > 0;
     };
+
+    // Links like /?indie or /?genre=puzzle open the catalog already filtered.
+    for (const [name, value] of new URL(location.href).searchParams) {
+      const field = form.elements.namedItem(name);
+      if (field instanceof HTMLInputElement && field.type === 'checkbox') field.checked = true;
+      else if (field instanceof HTMLInputElement || field instanceof HTMLSelectElement) field.value = value;
+    }
 
     form.addEventListener('submit', (event) => event.preventDefault());
     form.addEventListener('input', () => apply(new FormData(form)));

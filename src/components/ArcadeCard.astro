@@ -14,12 +14,13 @@ const searchText = [game.title, game.developer, game.genreLabel, game.descriptio
   data-mobile={game.mobile ? '1' : ''}
   data-multiplayer={game.multiplayer ? '1' : ''}
   data-noads={game.adFree ? '1' : ''}
+  data-daily={game.daily ? '1' : ''}
 >
   <a href={game.path} class="game-link">
     <Image src={game.cover} alt="" width={480} loading="lazy" />
     <span class="game-details">
       <span class="game-title">{game.title}</span>
-      <span class="muted game-genre">{game.genreLabel}</span>
+      <span class="muted game-genre">{game.daily && <span class="badge">Daily</span>} {game.genreLabel}</span>
     </span>
     <span class="play-mark" aria-hidden="true">▶</span>
   </a>
@@ -33,6 +34,7 @@ const searchText = [game.title, game.developer, game.genreLabel, game.descriptio
   .game-details { display: grid; align-content: start; gap: 3px; padding: 12px 38px 14px 12px; }
   .game-title { font: 750 1.15rem/1.1 var(--display); overflow-wrap: anywhere; }
   .game-genre { font-size: .875rem; }
+  .badge { display: inline-block; padding: 0 6px; border-radius: 5px; background: var(--coin); color: var(--coin-text); font-size: .75rem; font-weight: 700; }
   .play-mark { position: absolute; bottom: 15px; right: 13px; color: var(--coin); font-size: .75rem; }
   .game-link:hover { box-shadow: 0 0 0 1px var(--coin); }
   .btn { align-self: flex-start; margin: 0 12px 12px; padding: 6px 12px; }

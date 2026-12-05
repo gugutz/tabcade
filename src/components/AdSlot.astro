@@ -1,0 +1,24 @@
+---
+// One responsive AdSense unit. Renders nothing until PUBLIC_ADSENSE_CLIENT and
+// PUBLIC_ADSENSE_SLOT are set in the build environment; in `npm run dev` it shows a
+// dashed placeholder so the placements can be reviewed.
+// Placement rule: never next to a third-party game player (Playgama runs its own ads).
+const client = import.meta.env.PUBLIC_ADSENSE_CLIENT?.trim();
+const slot = import.meta.env.PUBLIC_ADSENSE_SLOT?.trim();
+const live = Boolean(client && slot);
+const preview = !live && import.meta.env.DEV;
+---
+{live && (
+  <aside class="ad" aria-label="Advertisement">
+    {/* Loaded only on pages with a slot, so Auto ads can never land next to a game player. */}
+    <script is:inline async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${client}`} crossorigin="anonymous"></script>
+    <ins class="adsbygoogle" style="display:block" data-ad-client={client} data-ad-slot={slot} data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script is:inline>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+  </aside>
+)}
+{preview && <aside class="ad ad-preview" aria-hidden="true">Ad space (AdSense)</aside>}
+
+<style>
+  .ad { margin: 32px 0; min-height: 100px; }
+  .ad-preview { display: grid; place-items: center; border: 2px dashed var(--line); border-radius: 12px; color: var(--muted); font-size: .875rem; }
+</style>

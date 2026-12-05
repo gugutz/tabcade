@@ -60,6 +60,7 @@ GameManager.prototype.setup = function () {
 
 // Set up the initial tiles to start the game with
 GameManager.prototype.addStartTiles = function () {
+  if (window.tabcadeDailyReseed) window.tabcadeDailyReseed(); // Tabcade: same daily start on retry
   for (var i = 0; i < this.startTiles; i++) {
     this.addRandomTile();
   }

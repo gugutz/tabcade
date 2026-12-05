@@ -19,8 +19,10 @@ window.fakeStorage = {
 };
 
 function LocalStorageManager() {
-  this.bestScoreKey     = "tabcade-2048-bestScore";
-  this.gameStateKey     = "tabcade-2048-gameState";
+  // Tabcade: the daily board keeps its own save and best score per day.
+  var slot = window.tabcadeDaily ? "-daily-" + window.tabcadeDaily : "";
+  this.bestScoreKey     = "tabcade-2048-bestScore" + slot;
+  this.gameStateKey     = "tabcade-2048-gameState" + slot;
 
   var supported = this.localStorageSupported();
   this.storage = supported ? window.localStorage : window.fakeStorage;

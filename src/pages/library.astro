@@ -15,7 +15,7 @@ import { games } from '../games';
       <button class="btn" type="button" id="copy">Copy link</button>
     </div>
   </section>
-  <p id="empty" class="muted">Nothing saved yet. Find a game in the <a href="/">arcade</a> or browse the <a href="/indies">indie catalog</a>.</p>
+  <p id="empty" class="muted">Nothing saved yet. Find a game in the <a href="/">catalog</a> and press Save.</p>
   <ul class="grid" id="list" hidden>
     {arcadeGames.map((game) => <ArcadeCard game={game} />)}
     {games.map((g) => <Card game={g} />)}

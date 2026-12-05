@@ -1,4 +1,5 @@
 ---
+import AdSlot from '../../components/AdSlot.astro';
 import Cover from '../../components/Cover.astro';
 import Base from '../../layouts/Base.astro';
 import { games, isAi, sourceLabel, yesNo, type Game } from '../../games';
@@ -20,7 +21,7 @@ const facts = [
 ].filter(([, v]) => v);
 ---
 <Base title={g.title} description={g.description} image={g.cover?.src}>
-  <p><a href="/indies">← Indie discovery</a></p>
+  <p><a href="/?indie">← All indie games</a></p>
   <article class="game">
     <Cover game={g} width={960} alt={`Screenshot of ${g.title}`} />
     <div>
@@ -42,6 +43,7 @@ const facts = [
       <p class="muted small">Something wrong? <a href={`https://github.com/gugutz/tabcade/edit/main/games/${g.id}.yaml`}>Edit this game's manifest</a> (<code>games/{g.id}.yaml</code>).</p>
     </div>
   </article>
+  <AdSlot />
 </Base>
 
 <style>

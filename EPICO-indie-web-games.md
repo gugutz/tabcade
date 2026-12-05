@@ -2,9 +2,15 @@
 
 ## Fliperama online com publicidade
 
-- **Próxima ação.** Preparar a publicação dos 19 jogos após validar partidas no celular. A prévia com D1 local está em `http://localhost:4330/`. Para monetizar os players, cadastrar o titular no [Playgama Partners](https://widgets.playgama.com/account/login) e definir `PUBLIC_PLAYGAMA_CLID` no ambiente do build. Os anúncios da vitrine e da descoberta indie usam o cadastro separado no AdSense.
-- **Estado em 5 de dezembro de 2026.** O fliperama local tem 19 jogos. O lote acrescentou Tower Defense, Scoop Empire, MR RACER – Car Racing, Bubble Boom e o 2048 original hospedado pelo Tabcade com licença MIT. Build de 214 páginas. Os quatro players da Playgama abriram dentro do Tabcade. MR RACER chegou ao menu após permitir o controle de jogo no domínio oficial para o qual a Playgama redireciona. O 2048 respondeu ao teclado e ao toque simulado a 320 px e restaurou o tabuleiro ao recarregar. Os cinco favoritos foram recuperados pelo link da biblioteca em outra sessão. Os 96 indies continuam com links para os desenvolvedores. A produção segue no catálogo anterior.
-- **A verificar.** Partidas completas nos títulos da Playgama, controles em aparelho móvel real, atribuição e pagamento com o `CLID` correto e configuração de privacidade e anúncios para o público do site. O contrato público informa 40% da receita líquida e mínimo de US$ 100. [Termos da Playgama](https://playgama.com/br/termos-de-uso). [ECA Digital](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/l15211.htm).
+- **Próxima ação.** Revisar a prévia local e decidir o commit (nada commitado ainda). Depois, a dona cadastra Playgama Partners e AdSense e define no build do Cloudflare: `PUBLIC_PLAYGAMA_CLID`, `PUBLIC_ADSENSE_CLIENT` (`ca-pub-…`) e `PUBLIC_ADSENSE_SLOT` (id de um bloco de anúncio responsivo). No AdSense, deixar **Auto ads desligado** e ativar a mensagem de consentimento (Privacy & messaging).
+- **Entrega de 5 de dezembro de 2026 (local, sem commit).**
+  - Catálogo único na página inicial: 45 jogos que rodam no site + 96 indies, misturados (3 do fliperama, 1 indie). Card indie tem selo "Indie", abre a ficha `/games/<dev>/<jogo>` e tem "Play ↗" direto para o site do dev. Filtros novos "Daily" e "Indie"; a URL pré-filtra (`/?indie`, `/?genre=board`). `/indies` redireciona para `/?indie`. Gênero novo `board`.
+  - Jogos diários feitos para o Tabcade: **Tabword** (`public/arcade/tabword/`, palavra do dia, 605 respostas escolhidas à mão e embaralhadas, palpites válidos = lista ENABLE de domínio público, sequência de vitórias e compartilhamento) e **Daily 2048** (`?daily` no 2048: `js/daily.js` semeia `Math.random` com a data local; save e recorde separados por dia; botão Share no fim). Conferido: mesmo tabuleiro inicial ao reiniciar, pontuação do Tabword com letras repetidas, palavra inválida recusada.
+  - Curadoria: +26 jogos da Playgama escolhidos por nota e número de avaliações (WorldGuessr, Vector da Nekki, Golf Orbit, Extreme Car Driving Simulator, AOD, damas, dominó, ludo, Connect 4, gin rummy, sorts etc.). Fora: Tower Defense e Soccer Random (repetiam gênero) e imitações de marcas (Chrome Dino, Slither, Tank Stars não oficial). Capas sem marca d'água tiradas da URL do og:image sem o sufixo `_og.jpg`.
+  - Anúncios: `src/components/AdSlot.astro` (um bloco por página; em `npm run dev` aparece um tracejado "Ad space"). Só na página inicial, nas fichas indie e nas páginas dos jogos do próprio Tabcade (Tabword, Daily 2048, 2048); nunca nos players da Playgama. O script do AdSense só carrega onde há bloco. `/ads.txt` é gerado a partir de `PUBLIC_ADSENSE_CLIENT`. Privacidade em `/about` atualizada. Build testado com ids falsos: blocos e loader só nas páginas certas.
+  - GameMonetize (45% de receita, saque mínimo US$ 30, catálogo em JSON público): **não usado**. Os mais jogados do catálogo são imitações de marcas (Among Us, Minecraft, Squid Game). GameDistribution: documentação não legível sem navegador; não avaliado.
+- **Estado em 5 de dezembro de 2026.** O [Tabcade público](https://tabcade.gugutz.workers.dev/) tem 19 jogos desde o push do commit `465f7f5` para a `main` do GitHub. A integração Workers Builds do Cloudflare publica automaticamente dessa branch. Conferidos os 19 endereços dos jogos, a página Indies com links externos, o sitemap, uma leitura do D1 e uma partida do 2048 iniciada no navegador. O 2048 original é hospedado pelo Tabcade sob licença MIT. A prévia em `http://localhost:4330/` usa D1 local, onde também foram testados o link da biblioteca entre sessões e os controles do 2048 por toque simulado.
+- **A verificar.** Partidas completas nos títulos da Playgama, controles em aparelho móvel real, atribuição e pagamento com o `CLID` correto e configuração de privacidade e anúncios para o público do site. `CLID` e AdSense ainda sem configuração na publicação. O contrato público informa 40% da receita líquida e mínimo de US$ 100. [Termos da Playgama](https://playgama.com/br/termos-de-uso). [ECA Digital](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/l15211.htm).
 
 ## Histórico do catálogo comunitário
 
@@ -69,6 +75,9 @@
 - [ ] Termos de uso do itch.io e do Algolia/HN para leitura automatizada.
 - [ ] Se o Reddit aprova uso não comercial assim (formulário de pedido não testado).
 - [ ] Leitor de tela; tema escuro conferido só pelo CSS, não no navegador.
+- [ ] Partidas reais dos 26 jogos novos da Playgama (só conferido: página e `/export/game/<slug>` com status 200, capas e uma amostra abrindo no player).
+- [ ] Tabword e Daily 2048 em celular real (testados a 372 px na prévia).
+- [ ] Redirecionamento `/indies` no Cloudflare (o build gera uma página com meta refresh).
 
 ## Decisões
 
