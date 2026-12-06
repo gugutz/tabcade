@@ -34,7 +34,7 @@ const more = [
       <button class="btn ghost" type="button" data-save={game.id} aria-pressed="false">Save</button>
     </header>
 
-    <div class:list={['player', { 'player-2048': game.provider === 'Tabcade', 'player-word': game.slug === 'tabword' }]} data-player>
+    <div class:list={['player', { 'player-2048': game.provider === 'Tabcade', 'player-word': game.slug === 'tabword' || game.slug === 'tabwing' }]} data-player>
       <div class="player-cover">
         <Image src={game.cover} alt="" width={1200} priority />
         <div class="player-intro">

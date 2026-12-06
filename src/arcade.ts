@@ -45,6 +45,26 @@ import happy_glass from './assets/arcade/happy-glass.jpg';
 import twoPlayerGames from './assets/arcade/2-player-games-mini-games.jpg';
 import daily2048 from './assets/arcade/2048-daily.jpg';
 import tabwordCover from './assets/arcade/tabword.jpg';
+import tabwingCover from './assets/arcade/tabwing.jpg';
+import motoSpooky from './assets/arcade/moto-x3m-spooky-land.jpg';
+import obbyParkour from './assets/arcade/your-obby-parkour.jpg';
+import geometryVibes from './assets/arcade/geometry-vibes.jpg';
+import ageOfTanks from './assets/arcade/age-of-tanks-warriors-td-war.jpg';
+import growEmpire from './assets/arcade/grow-empire.jpg';
+import bridgeBuilder from './assets/arcade/bridge-builder.jpg';
+import archerRagdoll from './assets/arcade/archery-ragdoll.jpg';
+import soccerDash from './assets/arcade/soccer-dash.jpg';
+import ragdollSoccer from './assets/arcade/ragdoll-soccer.jpg';
+import idleGameDev from './assets/arcade/idle-game-dev-simulator.jpg';
+import galaxyClicker from './assets/arcade/galaxy-clicker.jpg';
+import mfps from './assets/arcade/mfps-military-combat.jpg';
+import zombieSpace from './assets/arcade/zombie-space-episode-ii.jpg';
+import carSmash from './assets/arcade/car-smash-simulator-crash--tune.jpg';
+import findTheFrog from './assets/arcade/find-the-frog--hidden-objects.jpg';
+import bubbleBlast from './assets/arcade/bubble-blast.jpg';
+import fruitMerge from './assets/arcade/fruit-merge-playgama.jpg';
+import woodBlocksJam from './assets/arcade/wood-blocks-jam.jpg';
+import tallIo from './assets/arcade/tall-io.jpg';
 
 const playgama = 'https://playgama.com';
 const clid = import.meta.env.PUBLIC_PLAYGAMA_CLID?.trim();
@@ -489,6 +509,201 @@ const catalog: GameDetails[] = [
     controls: 'Each player uses their side of the screen or their own keys, shown at the start of each mini game.',
     cover: twoPlayerGames,
   },
+  {
+    slug: 'moto-x3m-spooky-land',
+    title: 'Moto X3M Spooky Land',
+    developer: 'MadPuffers',
+    genre: 'racing',
+    mobile: true,
+    description: 'The Halloween edition of Moto X3M. Ride through haunted tracks full of pumpkins, saws and loops, and land your flips to cut seconds off the clock.',
+    controls: 'Up or W to accelerate, Down or S to brake, Left and Right (or A and D) to tilt the bike. On a phone, use the on-screen buttons.',
+    cover: motoSpooky,
+  },
+  {
+    slug: 'your-obby-parkour',
+    title: 'Your Obby Parkour',
+    developer: 'KreizLand',
+    genre: 'platformer',
+    mobile: true,
+    description: 'A 3D obstacle course: run, jump and dodge lava, spinning bars and moving platforms. Checkpoints keep you going after a fall.',
+    controls: 'WASD to move, Space to jump and the mouse wheel to zoom. On a phone, use the on-screen joystick and jump button.',
+    cover: obbyParkour,
+  },
+  {
+    slug: 'geometry-vibes',
+    title: 'Geometry Vibes',
+    developer: 'gameVgames',
+    genre: 'arcade',
+    mobile: true,
+    description: 'Steer a little arrow through zig-zag corridors of spikes to the beat. One touch ends the run, so it is all about rhythm and nerve.',
+    controls: 'Hold the mouse button, Up or Space to rise and let go to dive. On a phone, hold and release the screen.',
+    cover: geometryVibes,
+  },
+  {
+    slug: 'age-of-tanks-warriors-td-war',
+    title: 'Age of Tanks Warriors',
+    developer: 'Noxgames',
+    genre: 'tower-defense',
+    mobile: true,
+    multiplayer: true,
+    description: 'Lead an army through the ages, from clubs to tanks. Send troops, build defenses and upgrade your weapons to break the enemy base before it breaks yours.',
+    controls: 'Click the unit icons at the bottom right to deploy soldiers, and spend gold on upgrades between waves.',
+    cover: ageOfTanks,
+  },
+  {
+    slug: 'grow-empire',
+    title: 'Grow Empire',
+    developer: 'Boar Band',
+    genre: 'tower-defense',
+    mobile: true,
+    description: 'Defend your castle from waves of attackers, then march out and conquer the neighboring cities. Upgrade towers, archers and soldiers as your empire grows.',
+    controls: 'Click or tap to aim the archers and spend coins on upgrades between waves.',
+    cover: growEmpire,
+  },
+  {
+    slug: 'bridge-builder',
+    title: 'Bridge Builder',
+    developer: 'FPDA',
+    genre: 'puzzle',
+    mobile: true,
+    description: 'Design bridges that carry cars and trucks across rivers and canyons. A real physics test shows whether your structure holds or collapses.',
+    controls: 'Drag to build beams, press Space to run the test and Z to undo. Double-click a beam to remove it. On a phone, use touch and the on-screen buttons.',
+    cover: bridgeBuilder,
+  },
+  {
+    slug: 'archery-ragdoll',
+    title: 'Archer Ragdoll',
+    developer: 'Tempo Play',
+    genre: 'action',
+    mobile: true,
+    description: 'A stickman archery duel with ragdoll physics. Aim, draw and fire before your opponent does, and watch where each arrow lands.',
+    controls: 'Hold the mouse behind the archer to draw the bow, aim and release to shoot. On a phone, touch and hold the left side of the screen.',
+    cover: archerRagdoll,
+  },
+  {
+    slug: 'soccer-dash',
+    title: 'Soccer Dash',
+    developer: 'Mirra Games',
+    genre: 'sports',
+    mobile: true,
+    description: 'Flick the ball past defenders and obstacles to score. Each level is a new puzzle of angles and bounces.',
+    controls: 'Drag or swipe to choose the direction and strength of the kick, then let go to shoot.',
+    cover: soccerDash,
+  },
+  {
+    slug: 'ragdoll-soccer',
+    title: 'Ragdoll Soccer',
+    developer: 'x7-games',
+    genre: 'sports',
+    mobile: true,
+    multiplayer: true,
+    description: 'Floppy 2D soccer with ragdoll players. Play against the computer or a friend on the same keyboard.',
+    controls: 'WASD to move, E to kick and Q to head the ball. Gamepads work too. On a phone, use the virtual joystick and buttons.',
+    cover: ragdollSoccer,
+  },
+  {
+    slug: 'idle-game-dev-simulator',
+    title: 'Idle Game Dev Simulator',
+    developer: 'PlayCroc',
+    genre: 'idle',
+    mobile: true,
+    description: 'Run your own game studio. Hire developers, ship hit games, upgrade the office and research new technology while the money keeps coming in.',
+    controls: 'Click or tap to hire staff, start projects and buy upgrades. The studio keeps earning while you watch.',
+    cover: idleGameDev,
+  },
+  {
+    slug: 'galaxy-clicker',
+    title: 'Galaxy Clicker',
+    developer: 'Blacktabb Games',
+    genre: 'idle',
+    mobile: true,
+    description: 'Build a solar system of your own. Planets orbit and earn income; merge them into bigger ones and upgrade your stats.',
+    controls: 'Hold the mouse button or your finger on the screen to make the planets orbit faster.',
+    cover: galaxyClicker,
+  },
+  {
+    slug: 'mfps-military-combat',
+    title: 'MFPS: Military Combat',
+    developer: 'HicKupu',
+    genre: 'shooter',
+    mobile: false,
+    multiplayer: true,
+    description: 'An online military shooter with real players. Pick a loadout and fight in team and free-for-all matches.',
+    controls: 'WASD to move, left click to shoot and right click for special actions. Desktop only.',
+    cover: mfps,
+  },
+  {
+    slug: 'zombie-space-episode-ii',
+    title: 'Zombie Space Episode II',
+    developer: 'PlatonovII',
+    genre: 'shooter',
+    mobile: true,
+    multiplayer: true,
+    description: 'Fight through a space station overrun by zombies. Rescue survivors, upgrade your guns and play alone or with a friend on the same computer.',
+    controls: 'WASD or arrows to move, X or Space to shoot, Q to switch weapons, E to use and F for the super weapon. A second player uses the keys on the right. On a phone, use the touch controls.',
+    cover: zombieSpace,
+  },
+  {
+    slug: 'car-smash-simulator-crash--tune',
+    title: 'Car Smash Simulator: Crash & Tune',
+    developer: 'Ufa102',
+    genre: 'simulation',
+    mobile: true,
+    description: 'An open-world driving sandbox with realistic crash damage. Tune your car, hit the ramps and wreck everything in sight.',
+    controls: 'WASD to drive, Space for the handbrake, Shift for nitro, R to flip the car and K to repair. On a phone, use the on-screen buttons.',
+    cover: carSmash,
+  },
+  {
+    slug: 'find-the-frog--hidden-objects',
+    title: 'Find the Frog',
+    developer: 'stHashirama',
+    genre: 'puzzle',
+    mobile: true,
+    description: 'A relaxing hidden-object game: search each hand-drawn scene for the frogs hiding in it.',
+    controls: 'Click or tap a frog when you spot it.',
+    cover: findTheFrog,
+  },
+  {
+    slug: 'bubble-blast',
+    title: 'Bubble Blast',
+    developer: 'Mnogoigrovka',
+    genre: 'puzzle',
+    mobile: true,
+    description: 'Classic bubble shooter with hundreds of levels. Match three or more colors to clear the board, and save boosters for the hard ones.',
+    controls: 'Aim with the mouse or your finger and release to shoot.',
+    cover: bubbleBlast,
+  },
+  {
+    slug: 'fruit-merge-playgama',
+    title: 'Fruit Merge',
+    developer: 'Bravestars',
+    genre: 'puzzle',
+    mobile: true,
+    description: 'Drop fruits into the box; two of the same kind merge into a bigger fruit. Keep merging toward the watermelon without letting the box overflow.',
+    controls: 'Move the mouse or your finger to aim and click or tap to drop the fruit.',
+    cover: fruitMerge,
+  },
+  {
+    slug: 'wood-blocks-jam',
+    title: 'Wood Blocks Jam',
+    developer: 'Kleo Games',
+    genre: 'puzzle',
+    mobile: true,
+    description: 'Slide colored wooden blocks out of a crowded board through gates of the same color. Each level is a little traffic-jam puzzle.',
+    controls: 'Click and drag a block, or drag it with your finger, toward the gate of its color.',
+    cover: woodBlocksJam,
+  },
+  {
+    slug: 'tall-io',
+    title: 'Tall.io',
+    developer: 'Orange B',
+    genre: 'arcade',
+    mobile: true,
+    multiplayer: true,
+    description: 'An io arena: collect bricks to grow taller than everyone else and knock the smaller players out.',
+    controls: 'Arrow keys or WASD to move and Space to attack. On a phone, drag to move.',
+    cover: tallIo,
+  },
 ];
 
 interface ArcadeEntry extends GameDetails {
@@ -586,6 +801,23 @@ const dailyGames: ArcadeEntry[] = [
     embedUrl: '/arcade/tabword/index.html',
     provider: 'Tabcade',
     license: { name: 'Word list: ENABLE (public domain)', url: 'https://github.com/dolph/dictionary' },
+  },
+  {
+    id: 'tabcade/tabwing',
+    slug: 'tabwing',
+    path: '/play/tabwing',
+    title: 'Tabwing',
+    developer: 'Tabcade',
+    genre: 'arcade',
+    mobile: true,
+    adFree: true,
+    daily: true,
+    description: 'Flap a little bird through stacks of browser tabs. The course is the same for everyone today, so try as often as you like and share your best run.',
+    controls: 'Tap, click or press Space to flap. Fly through the gaps without touching a tab or the ground. A new course arrives at midnight.',
+    cover: tabwingCover,
+    sourceUrl: '/arcade/tabwing/index.html',
+    embedUrl: '/arcade/tabwing/index.html',
+    provider: 'Tabcade',
   },
 ];
 

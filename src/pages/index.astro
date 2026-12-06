@@ -9,7 +9,9 @@ import { arcadeGames } from '../arcade';
 import { games as indies } from '../games';
 import { GENRES } from '../content.config';
 
-const featured = arcadeGames.find((game) => game.slug === 'moto-x3m')!;
+// Game of the day: the page is static, so every hero is rendered and a tiny script shows today's.
+const featuredSlugs = ['moto-x3m', 'worldguessr', 'vector-parkour-run', 'age-of-tanks-warriors-td-war', 'bridge-builder', 'golf-orbit', 'car-smash-simulator-crash--tune', 'geometry-vibes', 'tabwing'];
+const featured = featuredSlugs.map((slug) => arcadeGames.find((game) => game.slug === slug)!);
 const daily = arcadeGames.filter((game) => game.daily);
 // One catalog: three games that play here, then one indie, until the arcade runs out.
 const arcade = arcadeGames.filter((game) => !game.daily);
@@ -28,30 +30,40 @@ const total = arcadeGames.length + indies.length;
   <h1 class="visually-hidden">Free browser games</h1>
 
   <section class="today" aria-labelledby="today-title">
-    <h2 id="today-title">Today’s puzzles</h2>
+    <h2 id="today-title">Today’s challenges</h2>
     <ul class="today-grid">{daily.map((game) => <ArcadeCard game={game} />)}</ul>
   </section>
 
-  <section class="feature" aria-labelledby="feature-title">
-    <div class="feature-copy">
-      <p class="category">{featured.genreLabel}</p>
-      <h2 id="feature-title">{featured.title}</h2>
-      <p class="feature-description">{featured.description}</p>
-      <div class="feature-actions">
-        <a class="btn" href={featured.path}>Play {featured.title}</a>
-        <button class="btn ghost" type="button" data-save={featured.id} aria-pressed="false" aria-label={`Save featured ${featured.title} to your library`}>Save</button>
+  {featured.map((game, i) => (
+    <section class="feature" aria-labelledby={`feature-${game.slug}`} data-feature hidden={i > 0}>
+      <div class="feature-copy">
+        <p class="category">Game of the day · {game.genreLabel}</p>
+        <h2 id={`feature-${game.slug}`}>{game.title}</h2>
+        <p class="feature-description">{game.description}</p>
+        <div class="feature-actions">
+          <a class="btn" href={game.path}>Play {game.title}</a>
+          <button class="btn ghost" type="button" data-save={game.id} aria-pressed="false" aria-label={`Save featured ${game.title} to your library`}>Save</button>
+        </div>
       </div>
-    </div>
-    <Image
-      class="feature-art"
-      src={featured.cover}
-      alt=""
-      width={1200}
-      widths={[480, 720, 960, 1200]}
-      sizes="(max-width: 680px) 100vw, 65vw"
-      priority
-    />
-  </section>
+      <Image
+        class="feature-art"
+        src={game.cover}
+        alt=""
+        width={1200}
+        widths={[480, 720, 960, 1200]}
+        sizes="(max-width: 680px) 100vw, 65vw"
+        loading="lazy"
+      />
+    </section>
+  ))}
+  <script is:inline>
+    (function () {
+      var heroes = document.querySelectorAll('[data-feature]');
+      var d = new Date();
+      var day = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
+      heroes.forEach(function (el, i) { el.hidden = i !== day % heroes.length; });
+    })();
+  </script>
 
   <AdSlot />
 
@@ -71,6 +83,7 @@ const total = arcadeGames.length + indies.length;
   .today h2 { margin-top: 8px; }
   .today-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; padding: 0; margin: 0 0 28px; list-style: none; }
   .shelf-note { max-width: 70ch; margin: 0; }
+  .feature[hidden] { display: none; }
   .feature { position: relative; isolation: isolate; min-height: 325px; display: grid; align-items: center; background: #211533; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
   .feature-copy { position: relative; z-index: 1; max-width: 500px; padding: clamp(20px, 3.2vw, 38px); }
   .category { margin: 0 0 8px; color: var(--coin); font-weight: 700; }
