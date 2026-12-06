@@ -3,6 +3,11 @@
   "name": "tabcade",
   "compatibility_date": "2026-11-01",
   "main": "worker/index.js",
+  // Custom domains are created on deploy. workers.dev stays up; its pages point canonical at tabcade.app.
+  "routes": [
+    { "pattern": "tabcade.app", "custom_domain": true },
+    { "pattern": "www.tabcade.app", "custom_domain": true }
+  ],
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
