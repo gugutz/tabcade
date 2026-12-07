@@ -1,13 +1,21 @@
 import type { APIRoute } from 'astro';
 import { arcadeGames } from '../arcade';
 import { developers, games } from '../games';
+import { localize } from '../i18n';
 
 const pages = ['/', '/library', '/about', ...arcadeGames.map((g) => g.path), ...games.map((g) => `/games/${g.id}`), ...developers.map((d) => `/dev/${d.id}`)];
 
 export const GET: APIRoute = ({ site }) => {
-  const urls = pages.map((p) => `<url><loc>${new URL(p, site)}</loc></url>`).join('');
+  // Every page in English and under /pt, each listing both versions as hreflang alternates.
+  const urls = pages
+    .map((p) => {
+      const en = new URL(p, site), pt = new URL(localize(p, 'pt-BR'), site);
+      const alts = `<xhtml:link rel="alternate" hreflang="en" href="${en}"/><xhtml:link rel="alternate" hreflang="pt-BR" href="${pt}"/>`;
+      return `<url><loc>${en}</loc>${alts}</url><url><loc>${pt}</loc>${alts}</url>`;
+    })
+    .join('');
   return new Response(
-    `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}</urlset>`,
+    `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${urls}</urlset>`,
     { headers: { 'Content-Type': 'application/xml' } },
   );
 };

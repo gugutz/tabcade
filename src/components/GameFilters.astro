@@ -4,27 +4,29 @@ interface Props {
   count: number;
   showAi?: boolean;
 }
+import { strings } from '../i18n';
 const { genres, count, showAi = true } = Astro.props;
+const t = strings(Astro.currentLocale);
 const options = [
-  ['daily', 'Daily'],
-  ['indie', 'Indie'],
-  ['mobile', 'Plays on mobile'],
-  ['multiplayer', 'Multiplayer'],
-  ...(showAi ? [['ai', 'Made with AI']] : []),
-  ['noneeds', 'Nothing to bring'],
-  ['noads', 'No ads'],
+  ['daily', t.daily],
+  ['indie', t.indie],
+  ['mobile', t.fMobile],
+  ['multiplayer', t.fMultiplayer],
+  ...(showAi ? [['ai', t.fAi]] : []),
+  ['noneeds', t.fNoNeeds],
+  ['noads', t.fNoAds],
 ];
 ---
 <form class="filters" role="search" data-game-filters>
-  <input type="search" name="q" placeholder="Search title, author, tag…" aria-label="Search games" />
-  <select name="genre" aria-label="Genre">
-    <option value="">All genres</option>
+  <input type="search" name="q" placeholder={t.searchPlaceholder} aria-label={t.searchAria} />
+  <select name="genre" aria-label={t.genre}>
+    <option value="">{t.allGenres}</option>
     {genres.map(([id, label]) => <option value={id}>{label}</option>)}
   </select>
   {options.map(([name, label]) => <label class="toggle"><input type="checkbox" name={name} /> {label}</label>)}
 </form>
-<p class="muted" aria-live="polite" data-filter-count>{count} games</p>
-<p class="muted" data-filter-empty hidden>No game matches these filters.</p>
+<p class="muted" aria-live="polite" data-filter-count>{t.gamesCount(count)}</p>
+<p class="muted" data-filter-empty hidden>{t.noMatch}</p>
 
 <script>
   for (const catalog of document.querySelectorAll('[data-game-catalog]')) {
@@ -54,7 +56,7 @@ const options = [
         if (visible) matches += 1;
       }
 
-      count.textContent = `${matches} of ${cards.length} games`;
+      count.textContent = document.documentElement.lang === 'pt-BR' ? `${matches} de ${cards.length} jogos` : `${matches} of ${cards.length} games`;
       empty.hidden = matches > 0;
     };
 

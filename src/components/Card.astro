@@ -3,13 +3,16 @@
 // Tabcade listing, and "Play ↗" goes straight to the developer's site in a new tab.
 import Cover from './Cover.astro';
 import { isAi, searchText, type Game } from '../games';
+import { genreLabel, lang, localize, strings } from '../i18n';
 interface Props { game: Game }
 const { game: g } = Astro.props;
+const t = strings(Astro.currentLocale);
+const genre = genreLabel(g.genre, Astro.currentLocale);
 ---
 <li
   class="card indie-card"
   data-id={g.id}
-  data-text={`${searchText(g)} indie`}
+  data-text={`${searchText(g)} ${genre.toLowerCase()} indie`}
   data-genre={g.genre}
   data-indie="1"
   data-mobile={g.mobile ? '1' : ''}
@@ -18,16 +21,16 @@ const { game: g } = Astro.props;
   data-needs={g.needs ? '1' : ''}
   data-noads={g.ads === false ? '1' : ''}
 >
-  <a href={`/games/${g.id}`} class="game-link">
+  <a href={localize(`/games/${g.id}`, lang(Astro.currentLocale))} class="game-link">
     <Cover game={g} width={480} />
     <span class="game-details">
       <span class="game-title">{g.title}</span>
-      <span class="muted game-genre"><span class="badge">Indie</span> {g.genreLabel} · by {g.dev.name}</span>
+      <span class="muted game-genre"><span class="badge">{t.indie}</span> {genre} · {t.by(g.dev.name)}</span>
     </span>
   </a>
   <div class="actions">
-    <a class="btn" href={g.play_url} target="_blank" rel="noopener" aria-label={`Play ${g.title} on the developer's site (opens in a new tab)`}>Play ↗</a>
-    <button class="btn ghost" type="button" data-save={g.id} aria-pressed="false" aria-label={`Save ${g.title} to your library`}>Save</button>
+    <a class="btn" href={g.play_url} target="_blank" rel="noopener" aria-label={t.playExternalAria(g.title)}>{t.playExternal}</a>
+    <button class="btn ghost" type="button" data-save={g.id} aria-pressed="false" aria-label={t.saveAria(g.title)}>{t.save}</button>
   </div>
 </li>
 

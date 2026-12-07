@@ -1,17 +1,20 @@
 ---
 import { Image } from 'astro:assets';
-import ArcadeCard from '../components/ArcadeCard.astro';
-import AdSlot from '../components/AdSlot.astro';
-import Card from '../components/Card.astro';
-import GameFilters from '../components/GameFilters.astro';
-import Base from '../layouts/Base.astro';
-import { arcadeGames } from '../arcade';
-import { games as indies } from '../games';
-import { GENRES } from '../content.config';
+import ArcadeCard from '../../components/ArcadeCard.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import Card from '../../components/Card.astro';
+import GameFilters from '../../components/GameFilters.astro';
+import Base from '../../layouts/Base.astro';
+import { arcadeGames, inLang } from '../../arcade';
+import { games as indies } from '../../games';
+import { genreLabel, langParams, localize, strings } from '../../i18n';
+
+export const getStaticPaths = langParams;
+const t = strings(Astro.currentLocale);
 
 // Game of the day: the page is static, so every hero is rendered and a tiny script shows today's.
 const featuredSlugs = ['moto-x3m', 'worldguessr', 'vector-parkour-run', 'age-of-tanks-warriors-td-war', 'bridge-builder', 'golf-orbit', 'car-smash-simulator-crash--tune', 'geometry-vibes', 'tabwing'];
-const featured = featuredSlugs.map((slug) => arcadeGames.find((game) => game.slug === slug)!);
+const featured = featuredSlugs.map((slug) => inLang(arcadeGames.find((game) => game.slug === slug)!, Astro.currentLocale));
 const daily = arcadeGames.filter((game) => game.daily);
 // One catalog: three games that play here, then one indie, until the arcade runs out.
 const arcade = arcadeGames.filter((game) => !game.daily);
@@ -23,26 +26,26 @@ arcade.forEach((game, i) => {
 indies.slice(Math.floor(arcade.length / 3)).forEach((game) => mixed.push({ kind: 'indie', game }));
 const genres = [...new Set([...arcadeGames, ...indies].map((game) => game.genre))]
   .sort()
-  .map((genre) => [genre, GENRES[genre]] as const);
+  .map((genre) => [genre, genreLabel(genre, Astro.currentLocale)] as const);
 const total = arcadeGames.length + indies.length;
 ---
 <Base>
-  <h1 class="visually-hidden">Free browser games</h1>
+  <h1 class="visually-hidden">{t.homeH1}</h1>
 
   <section class="today" aria-labelledby="today-title">
-    <h2 id="today-title">Today’s challenges</h2>
+    <h2 id="today-title">{t.today}</h2>
     <ul class="today-grid">{daily.map((game) => <ArcadeCard game={game} />)}</ul>
   </section>
 
   {featured.map((game, i) => (
     <section class="feature" aria-labelledby={`feature-${game.slug}`} data-feature hidden={i > 0}>
       <div class="feature-copy">
-        <p class="category">Game of the day · {game.genreLabel}</p>
+        <p class="category">{t.gameOfDay} · {game.genreLabel}</p>
         <h2 id={`feature-${game.slug}`}>{game.title}</h2>
         <p class="feature-description">{game.description}</p>
         <div class="feature-actions">
-          <a class="btn" href={game.path}>Play {game.title}</a>
-          <button class="btn ghost" type="button" data-save={game.id} aria-pressed="false" aria-label={`Save featured ${game.title} to your library`}>Save</button>
+          <a class="btn" href={localize(game.path, game.lang)}>{t.play(game.title)}</a>
+          <button class="btn ghost" type="button" data-save={game.id} aria-pressed="false" aria-label={t.saveFeaturedAria(game.title)}>{t.save}</button>
         </div>
       </div>
       <Image
@@ -68,8 +71,8 @@ const total = arcadeGames.length + indies.length;
   <AdSlot />
 
   <section aria-labelledby="shelf-title" data-game-catalog>
-    <h2 id="shelf-title">All games</h2>
-    <p class="muted shelf-note">Most games play right here. Games marked <strong>Indie</strong> come from small studios and solo developers and open on their own sites.</p>
+    <h2 id="shelf-title">{t.allGames}</h2>
+    <p class="muted shelf-note" set:html={t.shelfNote} />
     <GameFilters {genres} count={total} />
     <ul class="arcade-grid" data-filter-list>
       {daily.map((game) => <ArcadeCard game={game} />)}

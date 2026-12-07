@@ -1,7 +1,10 @@
 ---
 import Base from '../layouts/Base.astro';
+import { strings } from '../i18n';
+
+const t = strings(Astro.currentLocale);
 ---
-<Base title="Not found">
-  <h1>Page not found</h1>
-  <p>That game or page isn't here. <a href="/">Back to the arcade</a>.</p>
+<Base title={t.notFound}>
+  <h1>{t.notFoundH1}</h1>
+  <p set:html={t.notFoundText} />
 </Base>

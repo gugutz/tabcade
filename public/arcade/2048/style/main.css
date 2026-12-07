@@ -759,3 +759,7 @@ hr {
 /* Tabcade: daily board share button, shown with the end-of-game message. */
 .game-container .game-message a.share-button { display: none; }
 .game-container .game-message.game-over a.share-button, .game-container .game-message.game-won a.share-button { display: inline-block; }
+
+/* Tabcade: Portuguese labels (?lang=pt, see js/daily.js). */
+.pt .score-container:after { content: "Pontos"; }
+.pt .best-container:after { content: "Recorde"; }

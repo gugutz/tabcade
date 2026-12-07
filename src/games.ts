@@ -42,4 +42,3 @@ export const sourceLabel = (url: string) => {
   return host === 'news.ycombinator.com' ? 'Hacker News' : host;
 };
 
-export const yesNo = (v: boolean | 'unknown') => (v === 'unknown' ? 'Not checked yet' : v ? 'Yes' : 'No');

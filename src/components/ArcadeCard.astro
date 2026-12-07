@@ -1,9 +1,11 @@
 ---
 import { Image } from 'astro:assets';
-import type { ArcadeGame } from '../arcade';
+import { inLang, type ArcadeGame } from '../arcade';
+import { localize, strings } from '../i18n';
 
 interface Props { game: ArcadeGame }
-const { game } = Astro.props;
+const game = inLang(Astro.props.game, Astro.currentLocale);
+const t = strings(Astro.currentLocale);
 const searchText = [game.title, game.developer, game.genreLabel, game.description].join(' ').toLowerCase();
 ---
 <li
@@ -16,15 +18,15 @@ const searchText = [game.title, game.developer, game.genreLabel, game.descriptio
   data-noads={game.adFree ? '1' : ''}
   data-daily={game.daily ? '1' : ''}
 >
-  <a href={game.path} class="game-link">
+  <a href={localize(game.path, game.lang)} class="game-link">
     <Image src={game.cover} alt="" width={480} loading="lazy" />
     <span class="game-details">
       <span class="game-title">{game.title}</span>
-      <span class="muted game-genre">{game.daily && <span class="badge">Daily</span>} {game.genreLabel}</span>
+      <span class="muted game-genre">{game.daily && <span class="badge">{t.daily}</span>} {game.genreLabel}</span>
     </span>
     <span class="play-mark" aria-hidden="true">▶</span>
   </a>
-  <button class="btn ghost" type="button" data-save={game.id} aria-pressed="false" aria-label={`Save ${game.title} to your library`}>Save</button>
+  <button class="btn ghost" type="button" data-save={game.id} aria-pressed="false" aria-label={t.saveAria(game.title)}>{t.save}</button>
 </li>
 
 <style>

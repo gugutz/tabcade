@@ -2,6 +2,7 @@
 // Game cover: the author's image (GIFs stay animated) or a generated cartridge label.
 import { Image } from 'astro:assets';
 import type { Game } from '../games';
+import { genreLabel } from '../i18n';
 interface Props { game: Game; width: number; alt?: string }
 const { game: g, width, alt = '' } = Astro.props;
 // Hue per genre so the shelf reads by color; same genre = same family.
@@ -13,7 +14,7 @@ const hue = [...g.genre].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
     : <Image class="thumb" src={g.cover} alt={alt} width={width} />
   : (
     <span class="thumb cart" style={`--h:${hue}`} aria-hidden="true">
-      <span class="genre">{g.genreLabel}</span>
+      <span class="genre">{genreLabel(g.genre, Astro.currentLocale)}</span>
       <span class="name">{g.title}</span>
     </span>
   )}

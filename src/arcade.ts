@@ -1,5 +1,7 @@
 import type { ImageMetadata } from 'astro';
 import { GENRES } from './content.config';
+import { arcadePt } from './arcade.pt';
+import { genreLabel, lang, type Lang } from './i18n';
 import moto from './assets/arcade/moto-x3m.jpg';
 import mahjong from './assets/arcade/mahjong-classic.jpg';
 import solitaire from './assets/arcade/solitaire-the-collection.jpg';
@@ -839,10 +841,26 @@ const coinGame: ArcadeEntry = {
   provider: 'Tabcade',
 };
 
-export const arcadeGames = [...dailyGames, coinGame, ...playgamaGames, freedoomGame, game2048].map((game) => ({
-  ...game,
-  genreLabel: GENRES[game.genre],
-}));
+export const arcadeGames = [...dailyGames, coinGame, ...playgamaGames, freedoomGame, game2048].map((game) => {
+  const pt = arcadePt[game.slug];
+  if (!pt) throw new Error(`src/arcade.pt.ts has no Portuguese text for ${game.slug}`);
+  return { ...game, genreLabel: GENRES[game.genre], pt };
+});
+
+// The game as shown in a language. Tabcade's own players get ?lang=pt; Playgama embeds are never touched.
+export const inLang = (game: ArcadeGame, locale: string | undefined) => {
+  const l: Lang = lang(locale);
+  if (l === 'en') return { ...game, lang: l };
+  const withLang = (url: string) => (game.provider === 'Tabcade' ? url + (url.includes('?') ? '&' : '?') + 'lang=pt' : url);
+  return {
+    ...game,
+    lang: l,
+    ...game.pt,
+    genreLabel: genreLabel(game.genre, l),
+    embedUrl: withLang(game.embedUrl),
+    sourceUrl: withLang(game.sourceUrl),
+  };
+};
 
 export const arcadeGenres = [...new Set(arcadeGames.map((game) => game.genre))]
   .sort()

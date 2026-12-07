@@ -7,9 +7,10 @@ const client = import.meta.env.PUBLIC_ADSENSE_CLIENT?.trim();
 const slot = import.meta.env.PUBLIC_ADSENSE_SLOT?.trim();
 const live = Boolean(client && slot);
 const preview = !live && import.meta.env.DEV;
+const label = Astro.currentLocale === 'pt-BR' ? 'Publicidade' : 'Advertisement';
 ---
 {live && (
-  <aside class="ad" aria-label="Advertisement">
+  <aside class="ad" aria-label={label}>
     {/* Loaded only on pages with a slot, so Auto ads can never land next to a game player. */}
     <script is:inline async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${client}`} crossorigin="anonymous"></script>
     <ins class="adsbygoogle" style="display:block" data-ad-client={client} data-ad-slot={slot} data-ad-format="auto" data-full-width-responsive="true"></ins>

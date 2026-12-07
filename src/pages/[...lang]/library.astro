@@ -1,21 +1,25 @@
 ---
-import Base from '../layouts/Base.astro';
-import Card from '../components/Card.astro';
-import ArcadeCard from '../components/ArcadeCard.astro';
-import { arcadeGames } from '../arcade';
-import { games } from '../games';
+import Base from '../../layouts/Base.astro';
+import Card from '../../components/Card.astro';
+import ArcadeCard from '../../components/ArcadeCard.astro';
+import { arcadeGames } from '../../arcade';
+import { games } from '../../games';
+import { langParams, strings } from '../../i18n';
+
+export const getStaticPaths = langParams;
+const t = strings(Astro.currentLocale);
 ---
-<Base title="My library" description="Games you saved to play later, on any device with your library link.">
-  <h1>My library</h1>
+<Base title={t.libTitle} description={t.libDescription}>
+  <h1>{t.libTitle}</h1>
   <section id="link" class="link" hidden>
-    <h2>Your library link</h2>
-    <p class="muted">Open this link on another phone or computer to get the same library there. There is no account: anyone with the link can see and change this library, so keep it to yourself and bookmark it.</p>
+    <h2>{t.libLink}</h2>
+    <p class="muted">{t.libLinkNote}</p>
     <div class="row">
-      <input id="url" type="text" readonly aria-label="Your library link" />
-      <button class="btn" type="button" id="copy">Copy link</button>
+      <input id="url" type="text" readonly aria-label={t.libLink} />
+      <button class="btn" type="button" id="copy" data-copied={t.copied}>{t.copyLink}</button>
     </div>
   </section>
-  <p id="empty" class="muted">Nothing saved yet. Find a game in the <a href="/">catalog</a> and press Save.</p>
+  <p id="empty" class="muted" set:html={t.libEmpty} />
   <ul class="grid" id="list" hidden>
     {arcadeGames.map((game) => <ArcadeCard game={game} />)}
     {games.map((g) => <Card game={g} />)}
@@ -27,7 +31,7 @@ import { games } from '../games';
   document.addEventListener('library', (e) => {
     const { ids, key } = e.detail;
     if (key) {
-      document.getElementById('url').value = `${location.origin}/library#k=${key}`;
+      document.getElementById('url').value = `${location.origin}${location.pathname}#k=${key}`;
       document.getElementById('link').hidden = false;
     }
     let n = 0;
@@ -37,7 +41,7 @@ import { games } from '../games';
   });
   document.getElementById('copy').addEventListener('click', async (e) => {
     const url = document.getElementById('url');
-    try { await navigator.clipboard.writeText(url.value); e.target.textContent = 'Copied ✓'; }
+    try { await navigator.clipboard.writeText(url.value); e.target.textContent = e.target.dataset.copied; }
     catch { url.select(); }
   });
 </script>

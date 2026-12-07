@@ -1,0 +1,28 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Card from '../../../components/Card.astro';
+import { developers, games } from '../../../games';
+import { langParams, localize, lang, strings } from '../../../i18n';
+
+export const getStaticPaths = () =>
+  langParams().flatMap(({ params }) => developers.map((dev) => ({ params: { ...params, dev: dev.id }, props: { dev } })));
+const t = strings(Astro.currentLocale);
+const { dev } = Astro.props as { dev: (typeof developers)[number] };
+const list = games.filter((g) => g.devId === dev.id);
+---
+<Base title={dev.name} description={t.devDescription(dev.name)}>
+  <p><a href={localize('/', lang(Astro.currentLocale))}>{t.catalog}</a></p>
+  <h1>{dev.name}</h1>
+  {(dev.url || dev.links) && (
+    <ul class="chips links">
+      {dev.url && <li><a href={dev.url} rel="noopener">{new URL(dev.url).hostname}</a></li>}
+      {dev.links?.map((l) => <li><a href={l} rel="noopener">{new URL(l).hostname.replace(/^www\./, '')}</a></li>)}
+    </ul>
+  )}
+  <p class="muted">{t.gameCount(list.length)}</p>
+  <ul class="grid">{list.map((g) => <Card game={g} />)}</ul>
+</Base>
+
+<style>
+  .links { margin-bottom: 8px; }
+</style>

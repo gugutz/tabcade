@@ -19,6 +19,23 @@
   <canvas id="c" width="360" height="640" tabindex="0" aria-label="Tabwing game. Press Space or tap to flap."></canvas>
   <div class="bar" id="bar" hidden><button id="again" type="button">Fly again</button><button id="share" class="ghost" type="button">Share</button></div>
   <script>
+    // Language comes from the embed: ?lang=pt.
+    var T = /[?&]lang=pt(&|$)/.test(location.search) ? {
+      lang: 'pt-BR', aria: 'Jogo Tabwing. Aperte Espaço ou toque pra bater as asas.', again: 'Voar de novo', share: 'Compartilhar',
+      best: 'Recorde de hoje: ', start: 'Toque, clique ou aperte Espaço pra voar', same: 'Percurso igual pra todos hoje · ',
+      over: 'Aba fechada!', through: function (n) { return 'Passou por ' + n + (n === 1 ? ' aba' : ' abas'); }, newBest: 'Novo recorde de hoje!',
+      shared: function (n) { return 'Passei por ' + n + (n === 1 ? ' aba' : ' abas'); }, copied: 'Copiado!', path: '/pt/play/tabwing',
+    } : {
+      lang: 'en', aria: 'Tabwing game. Press Space or tap to flap.', again: 'Fly again', share: 'Share',
+      best: 'Best today: ', start: 'Tap, click or press Space to fly', same: 'Same course for everyone today · ',
+      over: 'Tab closed!', through: function (n) { return 'Through ' + n + (n === 1 ? ' tab' : ' tabs'); }, newBest: 'New best today!',
+      shared: function (n) { return 'I flew through ' + n + (n === 1 ? ' tab' : ' tabs'); }, copied: 'Copied!', path: '/play/tabwing',
+    };
+    document.documentElement.lang = T.lang;
+    document.getElementById('c').setAttribute('aria-label', T.aria);
+    document.getElementById('again').textContent = T.again;
+    document.getElementById('share').textContent = T.share;
+
     // Tabwing: tap to flap through stacks of browser tabs. The course is the same for everyone
     // on a given local date (seeded gaps); retries are unlimited and the day's best is kept.
     var W = 360, H = 640, GROUND = 586;
@@ -168,22 +185,22 @@
       ctx.textAlign = 'center'; ctx.fillStyle = '#f4f0ff';
       if (state !== 'ready') { ctx.font = '800 54px Bricolage, system-ui, sans-serif'; ctx.fillText(score, W / 2, 92); }
       ctx.font = '600 15px system-ui, sans-serif'; ctx.fillStyle = '#b3a9d6';
-      ctx.fillText('Best today: ' + best, W / 2, state === 'ready' ? 118 : 120);
+      ctx.fillText(T.best + best, W / 2, state === 'ready' ? 118 : 120);
 
       if (state === 'ready') {
         ctx.fillStyle = '#f4f0ff'; ctx.font = '800 52px Bricolage, system-ui, sans-serif'; ctx.fillText('Tabwing', W / 2, 84);
         ctx.font = '600 16px system-ui, sans-serif'; ctx.fillStyle = '#ffd23f';
-        ctx.fillText('Tap, click or press Space to fly', W / 2, 400);
+        ctx.fillText(T.start, W / 2, 400);
         ctx.fillStyle = '#b3a9d6'; ctx.font = '14px system-ui, sans-serif';
-        ctx.fillText('Same course for everyone today · ' + today, W / 2, 426);
+        ctx.fillText(T.same + today, W / 2, 426);
       }
       if (state === 'over') {
         ctx.fillStyle = 'rgba(27,22,49,.72)'; roundRect(40, 210, W - 80, 150, 16); ctx.fill();
-        ctx.fillStyle = '#f4f0ff'; ctx.font = '800 34px Bricolage, system-ui, sans-serif'; ctx.fillText('Tab closed!', W / 2, 256);
+        ctx.fillStyle = '#f4f0ff'; ctx.font = '800 34px Bricolage, system-ui, sans-serif'; ctx.fillText(T.over, W / 2, 256);
         ctx.font = '600 17px system-ui, sans-serif';
-        ctx.fillText('Through ' + score + (score === 1 ? ' tab' : ' tabs'), W / 2, 292);
+        ctx.fillText(T.through(score), W / 2, 292);
         ctx.fillStyle = '#b3a9d6'; ctx.font = '14px system-ui, sans-serif';
-        ctx.fillText(score >= best && score > 0 ? 'New best today!' : 'Best today: ' + best, W / 2, 322);
+        ctx.fillText(score >= best && score > 0 ? T.newBest : T.best + best, W / 2, 322);
       }
       if (flash) { ctx.fillStyle = 'rgba(255,93,143,' + flash * 0.35 + ')'; ctx.fillRect(0, 0, W, H); }
     }
@@ -207,10 +224,10 @@
     });
     document.getElementById('again').addEventListener('click', function () { reset(); cv.focus(); });
     document.getElementById('share').addEventListener('click', function () {
-      var text = 'Tabwing · ' + today + '\nI flew through ' + best + (best === 1 ? ' tab' : ' tabs') + ' 🐤\n' + location.origin + '/play/tabwing';
+      var text = 'Tabwing · ' + today + '\n' + T.shared(best) + ' 🐤\n' + location.origin + T.path;
       var btn = this;
       if (navigator.share) navigator.share({ text: text }).catch(function () {});
-      else navigator.clipboard.writeText(text).then(function () { btn.textContent = 'Copied!'; });
+      else navigator.clipboard.writeText(text).then(function () { btn.textContent = T.copied; });
     });
 
     reset();

@@ -1,25 +1,35 @@
 ---
 import { SITE_NAME } from '../games';
+import { lang as toLang, localize, strings, unprefix } from '../i18n';
 interface Props { title?: string; description?: string; image?: string }
-const { title, description = 'Play free browser games at Tabcade and discover indie games from small studios and solo developers.', image } = Astro.props;
+const lang = toLang(Astro.currentLocale);
+const t = strings(lang);
+const { title, description = t.siteDescription, image } = Astro.props;
 const fullTitle = title ? `${title} · ${SITE_NAME}` : SITE_NAME;
 const canonical = new URL(Astro.url.pathname.replace(/(index)?\.html$/, ''), Astro.site);
 const path = canonical.pathname;
-const current = /^\/(play|games|dev)\//.test(path) ? '/' : path;
-const nav = [['/', 'Games'], ['/library', 'My library'], ['/about', 'About']];
+const enPath = unprefix(path);
+const alt = { en: new URL(localize(enPath, 'en'), Astro.site), pt: new URL(localize(enPath, 'pt-BR'), Astro.site) };
+const other = lang === 'en' ? 'pt-BR' : 'en';
+const current = /^\/(play|games|dev)\//.test(enPath) ? '/' : enPath;
+const nav = [['/', t.navGames], ['/library', t.navLibrary], ['/about', t.navAbout]];
 ---
 <!doctype html>
-<html lang="en">
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="en" href={alt.en} />
+    <link rel="alternate" hreflang="pt-BR" href={alt.pt} />
+    <link rel="alternate" hreflang="x-default" href={alt.en} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={lang === 'en' ? 'en_US' : 'pt_BR'} />
     {image && <meta property="og:image" content={new URL(image, Astro.site)} />}
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#1b1631" />
@@ -27,22 +37,44 @@ const nav = [['/', 'Games'], ['/library', 'My library'], ['/about', 'About']];
   </head>
   <body>
     <header class="top">
-      <a class="brand" href="/">{SITE_NAME}</a>
+      <a class="brand" href={localize('/', lang)}>{SITE_NAME}</a>
       <nav>
         {nav.map(([href, label]) => (
-          <a href={href} aria-current={current === href ? 'page' : undefined}>
+          <a href={localize(href, lang)} aria-current={current === href ? 'page' : undefined}>
             {label}{href === '/library' && <span class="count" data-lib-count></span>}
           </a>
         ))}
+        <a class="lang" href={localize(enPath, other)} hreflang={other} lang={other} data-lang-switch={other} aria-label={t.switchLabel} title={t.switchLabel}>{t.switchShort}</a>
       </nav>
     </header>
+    {lang === 'en' && <p class="lang-hint" data-lang-hint hidden><a href={alt.pt.pathname} hreflang="pt-BR" lang="pt-BR" data-lang-switch="pt-BR">Ver em português?</a> <button type="button" data-lang-switch="en" aria-label="No thanks">×</button></p>}
     <main><slot /></main>
-    <footer><a href="/about#add">Add or remove an indie game</a> · <a href="/about#privacy">Privacy</a></footer>
+    <footer><a href={localize('/about#add', lang)}>{t.footerAdd}</a> · <a href={localize('/about#privacy', lang)}>{t.footerPrivacy}</a></footer>
+    <script is:inline>
+      // Language: never redirect by browser language (bad for SEO). Only an explicit choice made with
+      // the toggle is remembered and followed; pt-speaking visitors without a choice get a small hint.
+      (() => {
+        const here = document.documentElement.lang;
+        let chosen = null;
+        try { chosen = localStorage.getItem('lang'); } catch {}
+        const swap = document.querySelector('.lang[data-lang-switch]');
+        if (chosen && chosen !== here && swap) return location.replace(swap.href + location.search + location.hash);
+        const hint = document.querySelector('[data-lang-hint]');
+        if (hint && !chosen && /^pt\b/i.test(navigator.language || '')) hint.hidden = false;
+        document.addEventListener('click', (e) => {
+          const el = e.target.closest('[data-lang-switch]');
+          if (!el) return;
+          try { localStorage.setItem('lang', el.dataset.langSwitch); } catch {}
+          if (el.href) { e.preventDefault(); location.href = el.href + location.search + location.hash; }
+          else if (hint) hint.hidden = true;
+        });
+      })();
+    </script>
     <script is:inline>
       // Library = list of game ids. localStorage is the working copy; with a secret key it is also
       // synced to /api/library/<key> so the same link opens it on any device. Works offline/without storage.
       (() => {
-        const KEY = 'library', LINK = 'libraryKey', DIRTY = 'libraryDirty';
+        const KEY = 'library', LINK = 'libraryKey', DIRTY = 'libraryDirty', pt = document.documentElement.lang === 'pt-BR';
         const get = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
         const set = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} };
         const read = () => { try { return JSON.parse(get(KEY)) || []; } catch { return []; } };
@@ -57,7 +89,7 @@ const nav = [['/', 'Games'], ['/library', 'My library'], ['/about', 'About']];
           document.querySelectorAll('[data-save]').forEach((b) => {
             const on = ids.includes(b.dataset.save);
             b.setAttribute('aria-pressed', on);
-            b.textContent = on ? 'Saved ✓' : 'Save';
+            b.textContent = on ? (pt ? 'Salvo ✓' : 'Saved ✓') : (pt ? 'Salvar' : 'Save');
           });
           document.querySelectorAll('[data-lib-count]').forEach((s) => (s.textContent = ids.length ? ` (${ids.length})` : ''));
           document.dispatchEvent(new CustomEvent('library', { detail: { ids, key: get(LINK) } }));
@@ -128,6 +160,9 @@ const nav = [['/', 'Games'], ['/library', 'My library'], ['/about', 'About']];
   .top nav a { color: var(--muted); text-decoration: none; padding: 6px 12px; border-radius: 999px; }
   .top nav a:hover { color: var(--text); }
   .top nav a[aria-current] { color: var(--text); background: var(--raise); }
+  .top nav a.lang { box-shadow: 0 0 0 1px var(--line); font-weight: 700; }
+  .lang-hint { max-width: 1180px; margin: -8px auto 8px; padding: 0 16px; font-size: .875rem; display: flex; gap: 8px; align-items: center; }
+  .lang-hint button { background: none; border: 0; color: var(--muted); font: inherit; font-size: 1.1rem; cursor: pointer; padding: 0 6px; }
   footer { max-width: 1180px; margin: 48px auto 0; padding: 20px 16px 32px; color: var(--muted); font-size: .875rem; border-top: 1px solid var(--line); }
   h1, h2 { font-family: var(--display); letter-spacing: -.02em; line-height: 1.05; }
   h1 { font-size: clamp(2rem, 5vw, 3.25rem); font-weight: 800; margin: 16px 0 12px; }

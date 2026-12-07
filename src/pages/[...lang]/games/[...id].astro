@@ -1,0 +1,66 @@
+---
+import AdSlot from '../../../components/AdSlot.astro';
+import Cover from '../../../components/Cover.astro';
+import Base from '../../../layouts/Base.astro';
+import { games, isAi, sourceLabel, type Game } from '../../../games';
+import { genreLabel, langParams, localize, lang, strings } from '../../../i18n';
+
+// URL is /games/<developer>/<game>, same as the manifest path.
+export const getStaticPaths = () =>
+  langParams().flatMap(({ params }) => games.map((game) => ({ params: { ...params, id: game.id }, props: { game } })));
+const { game: g } = Astro.props as { game: Game };
+const t = strings(Astro.currentLocale);
+const l = lang(Astro.currentLocale);
+const yesNo = (v: boolean | 'unknown') => (v === 'unknown' ? t.notChecked : v ? t.yes : t.no);
+const aiText = g.ai === undefined ? t.notStated : g.ai === false ? t.no : g.ai === true ? t.yes : `${t.yes}: ${g.ai.join(', ')}`;
+const facts = [
+  [t.fGenre, genreLabel(g.genre, l)],
+  [t.fStage, g.stage],
+  [t.fTouch, g.mobile ? t.yes : t.no],
+  [t.fMulti, { none: t.no, local: t.local, online: t.online }[g.multiplayer]],
+  [t.fMadeAi, aiText],
+  [t.fAds, yesNo(g.ads)],
+  [t.fPurchases, yesNo(g.purchases)],
+  [t.fNeeds, g.needs || t.nothingNeeded],
+  [t.fAdded, g.added.toISOString().slice(0, 10)],
+].filter(([, v]) => v);
+---
+<Base title={g.title} description={g.description} image={g.cover?.src}>
+  <p><a href={localize('/?indie', l)}>{t.allIndies}</a></p>
+  <article class="game">
+    <Cover game={g} width={960} alt={t.screenshotOf(g.title)} />
+    <div>
+      <h1>{g.title}</h1>
+      <p class="credit">{t.by('')}<a href={localize(`/dev/${g.devId}`, l)}>{g.dev.name}</a></p>
+      <p>{g.description}</p>
+      <p class="actions">
+        <a class="btn" href={g.play_url} target="_blank" rel="noopener">{t.playDevSite}</a>
+        <button class="btn ghost" type="button" data-save={g.id} aria-pressed="false">{t.save}</button>
+      </p>
+      <ul class="links">
+        {g.page_url && <li><a href={g.page_url} rel="noopener">{t.gamePage}</a></li>}
+        {g.source_url && <li><a href={g.source_url} rel="noopener">{t.originalPost(sourceLabel(g.source_url))}</a></li>}
+        {g.source_code && <li><a href={g.source_code} rel="noopener">{t.sourceCodeLink}</a></li>}
+        {g.dev.url && <li><a href={g.dev.url} rel="noopener">{t.devSite(g.dev.name)}</a></li>}
+      </ul>
+      <dl>{facts.map(([k, v]) => <><dt>{k}</dt><dd>{v}</dd></>)}</dl>
+      {g.tags.length > 0 && <ul class="chips">{g.tags.map((t) => <li>{t}</li>)}</ul>}
+      <p class="muted small">{t.somethingWrong} <a href={`https://github.com/gugutz/tabcade/edit/main/games/${g.id}.yaml`}>{t.editManifest}</a> (<code>games/{g.id}.yaml</code>).</p>
+    </div>
+  </article>
+  <AdSlot />
+</Base>
+
+<style>
+  .game { display: grid; gap: 24px; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 760px) { .game { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); } }
+  .game h1 { margin-top: 0; }
+  .credit { font-size: 1.125rem; margin-top: -4px; }
+  .game :global(.cart .name) { font-size: clamp(2rem, 5vw, 3rem); }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .links { padding-left: 18px; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; }
+  dt { color: var(--muted); }
+  dd { margin: 0; }
+  .small { font-size: .875rem; margin-top: 24px; }
+</style>

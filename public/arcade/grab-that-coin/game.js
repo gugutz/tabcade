@@ -20,12 +20,55 @@ const edit = document.querySelector('#edit'),
   share = document.querySelector('#share'),
   link = document.querySelector('#link')
 const counter = document.querySelector('#counter')
-const tee = 'Drag toward the coin and release. A longer drag hits harder.'
-const keyHelp = 'Arrow keys aim. Space shoots. While editing, use arrows to move and Enter to place the spring.'
-canvas.setAttribute('aria-label', 'Mini golf table. ' + keyHelp)
-edit.textContent = 'Move spring'
-share.textContent = 'Challenge a friend'
-link.setAttribute('aria-label', 'Challenge link')
+// Language comes from the embed: ?lang=pt.
+const pt = /[?&]lang=pt(&|$)/.test(location.search)
+const T = pt
+  ? {
+      tee: 'Arraste em direção à moeda e solte. Quanto mais longe arrastar, mais forte.',
+      keyHelp: 'Setas miram. Espaço taca. Ao editar, use as setas pra mover e Enter pra fixar a mola.',
+      table: 'Mesa de minigolfe. ',
+      edit: 'Mudar a mola',
+      share: 'Desafiar um amigo',
+      link: 'Link do desafio',
+      friend: 'Um amigo passou desta mesa. ',
+      invalid: 'Desafio inválido. Tente a mesa inicial! ',
+      shots: 'Tacadas · ',
+      proved: 'Provado! Quem consegue repetir sua tacada?',
+      got: 'Pegou a moeda! Mude a mola de lugar pra criar um desafio.',
+      missed: 'Errou! Ajuste a mira e tente de novo.',
+      pick: 'Escolha outro ponto dentro da guia, longe da bola e da moeda.',
+      sink: 'Acerte esta tacada pra liberar o link do desafio.',
+      tap: 'Toque num ponto novo pra mola dentro da linha tracejada.',
+      bet: 'Duvido você pegar essa moeda numa tacada só.',
+      copied: 'Link copiado. Manda pra um amigo!',
+      path: '/pt/play/grab-that-coin'
+    }
+  : {
+      tee: 'Drag toward the coin and release. A longer drag hits harder.',
+      keyHelp: 'Arrow keys aim. Space shoots. While editing, use arrows to move and Enter to place the spring.',
+      table: 'Mini golf table. ',
+      edit: 'Move spring',
+      share: 'Challenge a friend',
+      link: 'Challenge link',
+      friend: 'A friend cleared this table. ',
+      invalid: 'Invalid challenge. Try the starter table! ',
+      shots: 'Shots · ',
+      proved: 'You proved it. Who can match your shot?',
+      got: 'Got the coin! Move the spring to make a challenge.',
+      missed: 'Missed! Adjust your aim and shoot again.',
+      pick: 'Pick a new spot inside the guide, clear of the ball and coin.',
+      sink: 'Sink this shot to unlock your challenge link.',
+      tap: 'Tap a new spot for the spring inside the dashed line.',
+      bet: 'Bet you can’t get this coin in one shot.',
+      copied: 'Link copied. Send it to a friend!',
+      path: '/play/grab-that-coin'
+    }
+document.documentElement.lang = pt ? 'pt-BR' : 'en'
+const tee = T.tee
+canvas.setAttribute('aria-label', T.table + T.keyHelp)
+edit.textContent = T.edit
+share.textContent = T.share
+link.setAttribute('aria-label', T.link)
 const received = decode(location.hash)
 let spring = received || DEFAULT_SPRING,
   placed = spring
@@ -54,14 +97,14 @@ function count(event) {
 }
 if (received) count('open')
 hint.textContent = received
-  ? 'A friend cleared this table. ' + tee
+  ? T.friend + tee
   : location.hash
-    ? 'Invalid challenge. Try the starter table! ' + tee
+    ? T.invalid + tee
     : tee
 
 function draw() {
   paint(canvas, spring, ball, mode === 'ready' ? aim : null, mode === 'edit', trail)
-  counter.textContent = 'Shots · ' + attempts
+  counter.textContent = T.shots + attempts
 }
 function resetBall() {
   ball = launch({ vx: 0, vy: 0 })
@@ -102,8 +145,8 @@ function frame(now) {
       share.hidden = false
     }
     hint.textContent = remixed
-      ? 'You proved it. Who can match your shot?'
-      : 'Got the coin! Move the spring to make a challenge.'
+      ? T.proved
+      : T.got
   } else {
     if (attempts === 1) {
       firstMiss = true
@@ -112,13 +155,13 @@ function frame(now) {
     mode = 'ready'
     resetBall()
     edit.hidden = !unlocked
-    hint.textContent = 'Missed! Adjust your aim and shoot again.'
+    hint.textContent = T.missed
   }
   draw()
 }
 function chooseSpring(point) {
   if (!legalSpring(point) || (point.x === placed.x && point.y === placed.y)) {
-    hint.textContent = 'Pick a new spot inside the guide, clear of the ball and coin.'
+    hint.textContent = T.pick
     return
   }
   spring = point
@@ -126,7 +169,7 @@ function chooseSpring(point) {
   remixed = true
   mode = 'ready'
   edit.hidden = false
-  hint.textContent = 'Sink this shot to unlock your challenge link.'
+  hint.textContent = T.sink
   draw()
 }
 edit.onclick = () => {
@@ -136,20 +179,20 @@ edit.onclick = () => {
   share.hidden = true
   link.hidden = true
   edit.hidden = true
-  hint.textContent = 'Tap a new spot for the spring inside the dashed line.'
+  hint.textContent = T.tap
   canvas.focus({ preventScroll: true })
   canvas.scrollIntoView({ block: 'nearest' })
   draw()
 }
 share.onclick = async () => {
   if (!proof) return
-  const url = new URL('/play/grab-that-coin', location.origin)
+  const url = new URL(T.path, location.origin)
   url.hash = proof
   if (navigator.share) {
     try {
       await navigator.share({
         title: 'Grab That Coin',
-        text: 'Bet you can’t get this coin in one shot.',
+        text: T.bet,
         url: url.href
       })
       return
@@ -159,7 +202,7 @@ share.onclick = async () => {
   }
   try {
     await navigator.clipboard.writeText(url.href)
-    hint.textContent = 'Link copied. Send it to a friend!'
+    hint.textContent = T.copied
   } catch {
     link.hidden = false
     link.value = url.href
