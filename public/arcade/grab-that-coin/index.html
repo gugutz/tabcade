@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <title>Grab That Coin · Tabcade</title>
+        <link rel="stylesheet" href="/arcade/grab-that-coin/game.css" />
+    </head>
+    <body>
+        <main>
+            <header>
+                <h1>
+                    Grab That Coin
+                    <span>.</span>
+                </h1>
+                <output id="counter"></output>
+            </header>
+            <canvas tabindex="0" width="800" height="600" aria-describedby="hint"></canvas>
+            <p id="hint" role="status"></p>
+            <div class="actions">
+                <button id="edit" hidden></button>
+                <button id="share" hidden></button>
+            </div>
+            <input id="link" readonly hidden />
+        </main>
+        <script type="module" src="/arcade/grab-that-coin/game.js"></script>
+    </body>
+</html>

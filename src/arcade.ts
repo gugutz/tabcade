@@ -45,6 +45,7 @@ import happy_glass from './assets/arcade/happy-glass.jpg';
 import twoPlayerGames from './assets/arcade/2-player-games-mini-games.jpg';
 import daily2048 from './assets/arcade/2048-daily.jpg';
 import tabwordCover from './assets/arcade/tabword.jpg';
+import coinCover from './assets/arcade/grab-that-coin.jpg';
 import tabwingCover from './assets/arcade/tabwing.jpg';
 import motoSpooky from './assets/arcade/moto-x3m-spooky-land.jpg';
 import obbyParkour from './assets/arcade/your-obby-parkour.jpg';
@@ -821,7 +822,24 @@ const dailyGames: ArcadeEntry[] = [
   },
 ];
 
-export const arcadeGames = [...dailyGames, ...playgamaGames, freedoomGame, game2048].map((game) => ({
+const coinGame: ArcadeEntry = {
+  id: 'tabcade/pega-essa-moeda',
+  slug: 'grab-that-coin',
+  path: '/play/grab-that-coin',
+  title: 'Grab That Coin',
+  developer: 'Tabcade',
+  genre: 'sports',
+  mobile: true,
+  adFree: true,
+  description: 'Catch the brass coin in one shot. Move the spring, prove your new table is beatable and send a friend your challenge.',
+  controls: 'Drag anywhere on the table in the direction you want to shoot, then release. Drag farther for more power. With the keyboard, focus the table and use arrows to adjust, Shift for fine aim, and Space to shoot. After moving the spring, hit the coin again to share.',
+  cover: coinCover,
+  sourceUrl: '/arcade/grab-that-coin/index.html',
+  embedUrl: '/arcade/grab-that-coin/index.html',
+  provider: 'Tabcade',
+};
+
+export const arcadeGames = [...dailyGames, coinGame, ...playgamaGames, freedoomGame, game2048].map((game) => ({
   ...game,
   genreLabel: GENRES[game.genre],
 }));

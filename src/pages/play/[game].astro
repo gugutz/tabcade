@@ -9,6 +9,7 @@ export const getStaticPaths = () => arcadeGames.map((game) => ({ params: { game:
 
 const { game } = Astro.props as { game: ArcadeGame };
 const isPlaygama = game.provider === 'Playgama';
+const isCoinGame = game.slug === 'grab-that-coin';
 const playerNote = {
   Playgama: 'Hosted by Playgama, which may show ads and use cookies.',
   'doom-web': 'Hosted on GitHub Pages. The first load transfers about 35 MB.',
@@ -34,7 +35,11 @@ const more = [
       <button class="btn ghost" type="button" data-save={game.id} aria-pressed="false">Save</button>
     </header>
 
-    <div class:list={['player', { 'player-2048': game.provider === 'Tabcade', 'player-word': game.slug === 'tabword' || game.slug === 'tabwing' }]} data-player>
+    {isCoinGame ? (
+      <div class="coin-player" data-coin-player>
+        <noscript>Enable JavaScript to play Grab That Coin.</noscript>
+      </div>
+    ) : (<div class:list={['player', { 'player-2048': game.provider === 'Tabcade', 'player-word': game.slug === 'tabword' || game.slug === 'tabwing' }]} data-player>
       <div class="player-cover">
         <Image src={game.cover} alt="" width={1200} priority />
         <div class="player-intro">
@@ -46,9 +51,9 @@ const more = [
       <template>
         <iframe src={game.embedUrl} title={`Play ${game.title}`} allow={`autoplay; fullscreen; clipboard-write; accelerometer; gyroscope; screen-wake-lock; web-share; payment; encrypted-media; storage-access; ${gamepad}`} allowfullscreen></iframe>
       </template>
-    </div>
+    </div>)}
     <p class="player-links">
-      <a href={game.sourceUrl} target="_blank" rel="noopener">{isPlaygama ? 'Open on Playgama ↗' : 'Open web player ↗'}</a>
+      <a data-full-player href={game.sourceUrl} target="_blank" rel="noopener">{isPlaygama ? 'Open on Playgama ↗' : 'Open web player ↗'}</a>
       {isPlaygama && <a href="https://playgama.com/confidential" target="_blank" rel="noopener">Playgama privacy ↗</a>}
       {game.sourceCodeUrl && <a href={game.sourceCodeUrl} target="_blank" rel="noopener">Source code ↗</a>}
       {game.license && <a href={game.license.url}>{game.license.name}</a>}
@@ -71,6 +76,32 @@ const more = [
 </Base>
 
 <script>
+  const coinPlayer = document.querySelector<HTMLElement>('[data-coin-player]');
+  if (coinPlayer) {
+    const open = document.querySelector<HTMLAnchorElement>('[data-full-player]')!;
+    let observer: ResizeObserver | undefined;
+    const loadTable = () => {
+      observer?.disconnect();
+      const url = new URL(open.pathname, location.origin);
+      url.hash = location.hash.length <= 32 ? location.hash : 'invalid';
+      open.href = url.href;
+      const frame = document.createElement('iframe');
+      frame.title = 'Play Grab That Coin';
+      frame.allow = 'clipboard-write; web-share';
+      frame.addEventListener('load', () => {
+        const main = frame.contentDocument?.querySelector('main');
+        if (!main || !frame.isConnected) return;
+        observer = new ResizeObserver(() => {
+          coinPlayer.style.height = Math.ceil(main.getBoundingClientRect().height) + 'px';
+        });
+        observer.observe(main);
+      });
+      frame.src = url.href;
+      coinPlayer.replaceChildren(frame);
+    };
+    loadTable();
+    window.addEventListener('hashchange', loadTable);
+  }
   const player = document.querySelector('[data-player]');
   const start = player?.querySelector<HTMLButtonElement>('[data-start]');
   const frame = player?.querySelector('template')?.content.firstElementChild;
@@ -85,6 +116,8 @@ const more = [
 </script>
 
 <style>
+  .coin-player { width: 100%; height: min(calc(75vw + 160px), 625px); overflow: hidden; border-radius: 14px; background: #132923; }
+  .coin-player :global(iframe) { width: 100%; height: 100%; border: 0; }
   .game-header { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; justify-content: space-between; margin-bottom: 16px; }
   .game-header p { margin: 0; }
   .player { position: relative; display: grid; width: 100%; aspect-ratio: 16 / 9; min-height: 240px; overflow: hidden; background: #100d1c; border: 1px solid var(--line); border-radius: 14px; }

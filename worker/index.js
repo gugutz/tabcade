@@ -16,7 +16,19 @@ const hash = async (key) =>
 
 export default {
   async fetch(request, env) {
-    const m = new URL(request.url).pathname.match(/^\/api\/library\/([^/]+)$/);
+    const url = new URL(request.url);
+    const coinEvent = url.pathname.match(/^\/api\/coin-events\/(challenge|table)\/(open|shot|miss|retry)$/);
+    if (coinEvent) {
+      if (request.method !== 'POST') return json({ error: 'method not allowed' }, 405);
+      if (request.headers.get('origin') !== url.origin) return json({ error: 'bad origin' }, 403);
+      const [, source, event] = coinEvent;
+      if (event === 'open' && source !== 'challenge') return json({ error: 'bad event' }, 400);
+      await env.DB.prepare(
+        "INSERT INTO coin_events (day, source, event, total) VALUES (date('now'), ?1, ?2, 1) ON CONFLICT(day, source, event) DO UPDATE SET total = total + 1"
+      ).bind(source, event).run();
+      return new Response(null, { status: 204 });
+    }
+    const m = url.pathname.match(/^\/api\/library\/([^/]+)$/);
     if (!m) return json({ error: 'not found' }, 404);
     if (!KEY.test(m[1])) return json({ error: 'bad key' }, 400);
     const keyHash = await hash(m[1]);

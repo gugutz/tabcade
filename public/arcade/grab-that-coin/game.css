@@ -1,0 +1,108 @@
+@font-face {
+  font-family: Bricolage;
+  src: url(/fonts/bricolage.woff2);
+}
+@font-face {
+  font-family: Atkinson;
+  src: url(/fonts/atkinson-400.woff2);
+}
+* {
+  box-sizing: border-box;
+}
+html {
+  color-scheme: dark;
+  background: #132923;
+  color: #fff4cf;
+  font:
+    1rem Atkinson,
+    system-ui,
+    sans-serif;
+}
+body {
+  margin: 0;
+}
+main {
+  max-width: 640px;
+  margin: auto;
+  padding: clamp(12px, 3vw, 22px);
+}
+header,
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+header {
+  margin-bottom: 0.7rem;
+}
+h1 {
+  font:
+    800 clamp(1.45rem, 5vw, 2.5rem) / 1 Bricolage,
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.055em;
+  margin: 0;
+}
+h1 span {
+  color: #ffa849;
+}
+output {
+  margin-inline-start: auto;
+  font:
+    700 0.85rem Atkinson,
+    system-ui,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: none;
+  background: #207267;
+  cursor: crosshair;
+  border: 5px solid #bb8057;
+  border-radius: 13px;
+  box-shadow:
+    0 0 0 2px #482e25,
+    inset 0 0 0 2px #553a2d;
+}
+p {
+  margin: 0.95rem 0 0.6rem;
+  line-height: 1.35;
+  min-height: 1.35em;
+}
+.actions {
+  justify-content: flex-start;
+}
+button,
+input {
+  font: inherit;
+  border-radius: 0.5rem;
+  padding: 0.55rem 0.85rem;
+}
+button {
+  background: #ffce68;
+  color: #302216;
+  border: 0;
+  font-weight: bold;
+  cursor: pointer;
+}
+button:focus-visible,
+canvas:focus-visible,
+input:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 2px;
+}
+input {
+  width: 100%;
+  margin-top: 0.6rem;
+  background: #1b3730;
+  color: white;
+  border: 1px solid #b9c7b3;
+}
+[hidden] {
+  display: none;
+}
