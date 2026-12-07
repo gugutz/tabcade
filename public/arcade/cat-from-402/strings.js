@@ -23,7 +23,7 @@ const en = {
       'Two sightings. Almost!',
       'Three for three. Cat caught!'
     ][n],
-  tomorrow: 'A new mystery arrives at midnight UTC.',
+  tomorrow: 'A new mystery arrives at your local midnight.',
   apt: 'Apartment',
   shut: 'Blinds closed',
   stage: 'Apartment windows',
@@ -64,7 +64,7 @@ const pt = {
       'Dois flagrantes. Quase!',
       'Três de três. Pegou o gato!'
     ][n],
-  tomorrow: 'Um novo mistério chega à meia-noite UTC.',
+  tomorrow: 'Um novo mistério chega à meia-noite no seu horário local.',
   apt: 'Apartamento',
   shut: 'Persiana fechada',
   stage: 'Janelas dos apartamentos',

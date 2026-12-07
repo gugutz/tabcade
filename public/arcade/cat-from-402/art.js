@@ -1,3 +1,5 @@
+import { isMessy } from './puzzle.js';
+
 // Pixel coordinates are shared by the facade and its native button hit areas.
 export const W = 228,
   H = 190,
@@ -56,7 +58,7 @@ function digitLabel(g, n, x, y) {
   );
 }
 
-function prop(g, kind, changed) {
+function prop(g, kind, messy) {
   const r = (x, y, w, h, c) => {
     g.fillStyle = c;
     g.fillRect(x, y, w, h);
@@ -67,7 +69,7 @@ function prop(g, kind, changed) {
     blue = '#47788d';
   switch (kind) {
     case 'plant':
-      if (changed) {
+      if (messy) {
         r(3, 16, 10, 6, coral);
         r(11, 15, 3, 8, wood);
         r(13, 18, 9, 2, leaf);
@@ -83,7 +85,7 @@ function prop(g, kind, changed) {
       }
       break;
     case 'books':
-      if (changed) {
+      if (messy) {
         r(1, 19, 13, 3, blue);
         r(16, 18, 11, 4, coral);
         r(10, 13, 3, 7, wood);
@@ -97,7 +99,7 @@ function prop(g, kind, changed) {
       }
       break;
     case 'lamp':
-      if (changed) {
+      if (messy) {
         r(2, 12, 3, 10, ink);
         r(5, 16, 11, 2, wood);
         r(15, 13, 6, 7, blue);
@@ -112,7 +114,7 @@ function prop(g, kind, changed) {
       }
       break;
     case 'yarn':
-      if (changed) {
+      if (messy) {
         r(1, 18, 4, 4, coral);
         r(5, 20, 6, 2, wood);
         r(10, 17, 2, 4, wood);
@@ -128,8 +130,8 @@ function prop(g, kind, changed) {
       }
       break;
     case 'picture': {
-      const x = changed ? 14 : 3,
-        y = changed ? 10 : 2;
+      const x = messy ? 14 : 3,
+        y = messy ? 10 : 2;
       r(x, y, 15, 12, wood);
       r(x + 2, y + 2, 11, 8, paper);
       r(x + 4, y + 6, 6, 3, leaf);
@@ -137,7 +139,7 @@ function prop(g, kind, changed) {
       break;
     }
     case 'cup':
-      if (changed) {
+      if (messy) {
         r(1, 20, 23, 2, '#9a6856');
         r(12, 16, 10, 5, paper);
         r(13, 14, 5, 3, wood);
@@ -152,13 +154,13 @@ function prop(g, kind, changed) {
       }
       break;
     case 'radio': {
-      const x = changed ? 15 : 2,
-        y = changed ? 13 : 6;
+      const x = messy ? 15 : 2,
+        y = messy ? 13 : 6;
       r(0, 15, 15, 2, wood);
       r(x, y, 15, 9, teal);
       r(x + 2, y + 2, 6, 4, ink);
       r(x + 10, y + 2, 3, 2, paper);
-      if (changed) r(14, 8, 1, 7, ink);
+      if (messy) r(14, 8, 1, 7, ink);
       else {
         r(11, 2, 1, 5, ink);
         r(12, 1, 2, 1, ink);
@@ -167,10 +169,10 @@ function prop(g, kind, changed) {
     }
     case 'laundry': {
       r(0, 5, 28, 1, wood);
-      const x = changed ? 15 : 5,
-        y = changed ? 17 : 6;
+      const x = messy ? 15 : 5,
+        y = messy ? 17 : 6;
       r(x, y, 13, 3, blue);
-      r(x + 3, y + 2, 7, changed ? 3 : 8, blue);
+      r(x + 3, y + 2, 7, messy ? 3 : 8, blue);
       r(x + 5, y, 3, 1, paper);
       break;
     }
@@ -265,8 +267,7 @@ export function drawBuilding(canvas, round, phase, selected) {
         r(14, 14, 7, 4, '#e6c89e');
       }
       g.translate(30, 0);
-      const changed = room.number === round.target && ['pick', 'reveal'].includes(phase);
-      prop(g, room.object, changed);
+      prop(g, room.object, isMessy(room, round.target, phase));
       g.restore();
       r(x, y + 22, WW, 3, '#a47864');
       if (phase === 'reveal' && room.number === round.target) cat(g, x + (room.flip ? 44 : 11), y + 12);

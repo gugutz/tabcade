@@ -1,4 +1,4 @@
-import { APARTMENTS, ROUNDS, buildNight, dayKey, validAnswers, validDay } from './puzzle.js';
+import { APARTMENTS, ROUNDS, buildNight, dayKey, isMessy, validAnswers, validDay } from './puzzle.js';
 import { H, W, WH, WW, drawBuilding, windowBox } from './art.js';
 import { strings } from './strings.js';
 
@@ -11,7 +11,7 @@ document.title = t.title + ' · Tabcade';
 const day = validDay(params.get('day')) ? params.get('day') : dayKey();
 const night = buildNight(day);
 const demo = buildNight('2000-04-02')[2];
-const storageKey = 'tabcade.cat402.v1.' + day;
+const storageKey = 'tabcade.cat402.v2.' + day;
 let answers = [];
 try {
   const saved = JSON.parse(localStorage.getItem(storageKey));
@@ -70,10 +70,10 @@ function render() {
   buttons.forEach((button, i) => {
     const room = round.rooms[i],
       open = room.lit && phase !== 'blink';
-    const changed = room.number === round.target && ['pick', 'reveal'].includes(phase);
+    const state = Number(isMessy(room, round.target, phase));
     button.setAttribute(
       'aria-label',
-      t.apt + ' ' + room.number + ' · ' + (open ? t.items[room.object][Number(changed)] : t.shut)
+      t.apt + ' ' + room.number + ' · ' + (open ? t.items[room.object][state] : t.shut)
     );
     button.setAttribute('aria-disabled', String(!(phase === 'pick' && open)));
     button.tabIndex = open && ['study', 'pick'].includes(phase) ? 0 : -1;
@@ -91,8 +91,9 @@ function render() {
     action.textContent = t.share;
   } else if (phase === 'reveal') {
     message.textContent = chosen === round.target ? t.win(round.target) : t.lose(round.target);
-    const { object } = round.rooms.find(r => r.number === round.target);
-    detail.textContent = t.items[object].join(' → ');
+    const room = round.rooms.find(r => r.number === round.target);
+    const labels = t.items[room.object];
+    detail.textContent = labels[Number(room.startsMessy)] + ' → ' + labels[Number(!room.startsMessy)];
     detail.hidden = false;
     action.textContent = index === ROUNDS - 1 ? t.result : t.next;
   } else {
