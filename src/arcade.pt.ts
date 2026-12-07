@@ -263,7 +263,7 @@ export const arcadePt: Record<string, { description: string; controls: string }>
     controls: 'Toque, clique ou aperte Espaço pra bater as asas. Passe pelos vãos sem encostar nas abas nem no chão. Percurso novo à meia-noite.',
   },
   'grab-that-coin': {
-    description: 'Pegue a moeda de latão numa tacada só. Mude a mola de lugar, prove que a sua mesa nova tem solução e mande o desafio pra um amigo.',
-    controls: 'Arraste em qualquer ponto da mesa na direção da tacada e solte. Quanto mais longe arrastar, mais forte. No teclado, foque a mesa, ajuste com as setas, use Shift pra mira fina e Espaço pra tacar. Depois de mudar a mola, acerte a moeda de novo pra compartilhar.',
+    description: 'Minigolfe de tabela. Passe por seis mesas com a moeda escondida atrás de paredes, depois monte a sua armadilha, prove que tem solução e desafie um amigo.',
+    controls: 'Arraste em qualquer ponto da mesa na direção da tacada e solte. Quanto mais longe arrastar, mais forte. No teclado, foque a mesa, ajuste com as setas, use Shift pra mira fina e Espaço pra tacar. Em Criar mesa, arraste a moeda, a mola e até três paredes, gire as paredes 45° e acerte a sua tacada pra liberar o link do desafio.',
   },
 };

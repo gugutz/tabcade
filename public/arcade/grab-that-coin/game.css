@@ -106,3 +106,71 @@ input {
 [hidden] {
   display: none;
 }
+#tables {
+  display: flex;
+  gap: 5px;
+  margin: 0 0 12px;
+}
+#tables button {
+  min-height: 36px;
+  flex: 1;
+  border: 1px solid #738f7f;
+  background: #25483e;
+  color: #e8ecce;
+  padding: 4px;
+  font-variant-numeric: tabular-nums;
+}
+#tables button[aria-current='true'] {
+  background: #ffce68;
+  color: #302216;
+  border-color: #ffce68;
+}
+.board-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 4px 0 8px;
+  font:
+    700 1.12rem Bricolage,
+    system-ui,
+    sans-serif;
+}
+#banks {
+  font:
+    normal 0.9rem Atkinson,
+    system-ui,
+    sans-serif;
+}
+#tools {
+  margin: 8px 0 0;
+  border: 1px solid #597769;
+  border-radius: 8px;
+  padding: 10px;
+}
+#tools select,
+#tools button {
+  min-height: 38px;
+  margin: 3px 1px;
+  padding: 5px 9px;
+}
+#tools select {
+  font: inherit;
+  background: #224339;
+  color: #fff4cf;
+  border: 1px solid #9caf99;
+  border-radius: 4px;
+}
+#tools button:not(#test),
+#edit {
+  background: #325848;
+  color: #fff4cf;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+#rule {
+  font-size: 0.92rem;
+  margin: 7px 0;
+}

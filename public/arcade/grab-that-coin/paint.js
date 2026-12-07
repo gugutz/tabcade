@@ -1,8 +1,9 @@
 import { TABLE, SCALE, SPRING_RADIUS } from './physics.js'
 
+let backdropKey
 let backdrop
 
-export function paint(canvas, spring, ball, aim, editing, trail) {
+export function paint(canvas, spring, ball, aim, editing, trail, table = null) {
   const g = canvas.getContext('2d')
   g.setTransform(canvas.width / TABLE.width, 0, 0, canvas.height / TABLE.height, 0, 0)
   const disk = (x, y, r, color) => {
@@ -26,12 +27,14 @@ export function paint(canvas, spring, ball, aim, editing, trail) {
     g.lineWidth = width
     g.stroke()
   }
-  if (backdrop?.width !== canvas.width || backdrop.height !== canvas.height) {
-    g.fillStyle = '#21675c'
+  const key = table ? [table.coin.x, table.coin.y, table.color].join('/') : 'classic'
+  if (key !== backdropKey || backdrop?.width !== canvas.width || backdrop.height !== canvas.height) {
+    backdropKey = key
+    g.fillStyle = table?.color || '#21675c'
     g.fillRect(0, 0, 400, 300)
     for (let x = 4; x < 400; x += 8)
       for (let y = 4; y < 300; y += 8) {
-        g.fillStyle = '#39786a'
+        g.fillStyle = table ? '#ffffff22' : '#39786a'
         g.fillRect(x + ((y - 4) % 16 ? 2 : 0), y, 1, 1)
       }
     g.save()
@@ -65,7 +68,8 @@ export function paint(canvas, spring, ball, aim, editing, trail) {
       }
     ring(TABLE.ball.x, TABLE.ball.y, 13, '#8cb89e', 1)
     // An embossed brass token with a star struck into its face.
-    const { x: cx, y: cy, r } = TABLE.coin
+    const { x: cx, y: cy } = table?.coin || TABLE.coin
+    const r = table ? 11 : TABLE.coin.r
     ring(cx, cy, 22, '#baca92', 1)
     disk(cx, cy + 2, r + 2, '#674125')
     disk(cx, cy, r + 1, '#d18c36')
@@ -90,7 +94,26 @@ export function paint(canvas, spring, ball, aim, editing, trail) {
   } else {
     g.drawImage(backdrop, 0, 0, TABLE.width, TABLE.height)
   }
-  if (editing) {
+  if (table) {
+    if (editing) {
+      g.setLineDash([3, 4])
+      line(TABLE.ball.x, TABLE.ball.y, table.coin.x, table.coin.y, '#fff3bf', 1.5)
+      g.setLineDash([])
+    }
+    for (const [a, b] of table.segments) {
+      g.lineCap = 'round'
+      line(a.x, a.y + 2, b.x, b.y + 2, '#242d30', 10)
+      line(a.x, a.y, b.x, b.y, '#543c39', 8)
+      line(a.x, a.y, b.x, b.y, '#e49b61', 5)
+      line(a.x, a.y - 1, b.x, b.y - 1, '#ffe2a4', 1.6)
+      for (const p of [a, b]) {
+        disk(p.x, p.y, 3, '#795342')
+        disk(p.x, p.y - 1, 1.3, '#ffe3ac')
+      }
+      g.lineCap = 'butt'
+    }
+  }
+  if (editing && !table) {
     g.setLineDash([4, 4])
     g.strokeStyle = '#ffdf80'
     g.strokeRect(52, 52, 296, 196)
@@ -98,6 +121,12 @@ export function paint(canvas, spring, ball, aim, editing, trail) {
     ring(spring.x, spring.y, 31, 'white', 1.5)
   }
   const { x, y } = spring
+  g.save()
+  if (table) {
+    g.translate(x, y)
+    g.scale(16 / 23, 16 / 23)
+    g.translate(-x, -y)
+  }
   disk(x + 1, y + 4, SPRING_RADIUS + 1, '#194e44')
   disk(x, y, SPRING_RADIUS, '#453631')
   ring(x, y, 20, '#f48666', 4)
@@ -113,6 +142,7 @@ export function paint(canvas, spring, ball, aim, editing, trail) {
     g.lineWidth = 1.8
     g.stroke()
   }
+  g.restore()
   g.restore()
   const bx = ball.x / SCALE,
     by = ball.y / SCALE
