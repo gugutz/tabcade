@@ -27,19 +27,29 @@ export function buildNight(day) {
   }
   const targets = shuffle(APARTMENTS, random).slice(0, ROUNDS);
   return targets.map((target, round) => {
-    const lights = shuffle(APARTMENTS.filter(n => n !== target), random).slice(0, 3 + round * 2);
+    const lights = shuffle(
+      APARTMENTS.filter(n => n !== target),
+      random
+    ).slice(0, 3 + round * 2);
     const objects = shuffle(OBJECTS, random);
     return {
       target,
       rooms: APARTMENTS.map((number, i) => ({
-        number, lit: number === target || lights.includes(number), object: objects[i],
-        color: Math.floor(random() * 5), flip: random() < .5, decor: Math.floor(random() * 4),
-      })),
+        number,
+        lit: number === target || lights.includes(number),
+        object: objects[i],
+        color: Math.floor(random() * 5),
+        flip: random() < 0.5,
+        decor: Math.floor(random() * 4)
+      }))
     };
   });
 }
 
 export function validAnswers(value, night) {
-  return Array.isArray(value) && value.length <= ROUNDS &&
-    value.every((n, i) => night[i].rooms.some(r => r.lit && r.number === n));
+  return (
+    Array.isArray(value) &&
+    value.length <= ROUNDS &&
+    value.every((n, i) => night[i].rooms.some(r => r.lit && r.number === n))
+  );
 }

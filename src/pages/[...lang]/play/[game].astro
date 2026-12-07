@@ -42,7 +42,7 @@ const more = [
       <div class="coin-player" data-coin-player>
         <noscript>{t.enableJs}</noscript>
       </div>
-    ) : (<div class:list={['player', { 'player-2048': game.provider === 'Tabcade', 'player-word': game.slug === 'tabword' || game.slug === 'tabwing' }]} data-player>
+    ) : (<div class:list={['player', { 'player-2048': game.provider === 'Tabcade', 'player-word': game.slug === 'tabword' || game.slug === 'tabwing' }]} data-player data-day-link={game.slug === 'cat-from-402' || undefined}>
       <div class="player-cover">
         <Image src={game.cover} alt="" width={1200} priority />
         <div class="player-intro">
@@ -110,6 +110,16 @@ const more = [
   const frame = player?.querySelector('template')?.content.firstElementChild;
 
   if (player && start && frame instanceof HTMLIFrameElement) {
+    if (player.hasAttribute('data-day-link')) {
+      const day = new URLSearchParams(location.search).get('day');
+      if (day && /^\d{4}-\d{2}-\d{2}$/.test(day)) {
+        const url = new URL(frame.getAttribute('src')!, location.origin);
+        url.searchParams.set('day', day);
+        frame.src = url.href;
+        const full = document.querySelector<HTMLAnchorElement>('[data-full-player]');
+        if (full) full.href = url.href;
+      }
+    }
     start.hidden = false;
     start.addEventListener('click', () => {
       player.replaceChildren(frame);

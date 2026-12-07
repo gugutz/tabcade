@@ -48,6 +48,7 @@ import twoPlayerGames from './assets/arcade/2-player-games-mini-games.jpg';
 import daily2048 from './assets/arcade/2048-daily.jpg';
 import tabwordCover from './assets/arcade/tabword.jpg';
 import coinCover from './assets/arcade/grab-that-coin.jpg';
+import catCover from './assets/arcade/cat-from-402.jpg';
 import tabwingCover from './assets/arcade/tabwing.jpg';
 import motoSpooky from './assets/arcade/moto-x3m-spooky-land.jpg';
 import obbyParkour from './assets/arcade/your-obby-parkour.jpg';
@@ -774,6 +775,23 @@ const game2048: ArcadeEntry = {
 };
 
 const dailyGames: ArcadeEntry[] = [
+  {
+    id: 'tabcade/cat-from-402',
+    slug: 'cat-from-402',
+    path: '/play/cat-from-402',
+    title: 'Where’s the Cat from 402?',
+    developer: 'Tabcade',
+    genre: 'puzzle',
+    mobile: true,
+    adFree: true,
+    daily: true,
+    description: 'Watch the apartment windows. When the blinds reopen, one object has changed. Can you find where the cat went in all three rounds?',
+    controls: 'Study the lit rooms for eight seconds, or choose “I’m ready” to close the blinds early. When they reopen, tap the changed window. You can also use Tab and Enter. Share your score to invite a friend to the same mystery.',
+    cover: catCover,
+    sourceUrl: '/arcade/cat-from-402/index.html',
+    embedUrl: '/arcade/cat-from-402/index.html',
+    provider: 'Tabcade',
+  },
   {
     ...game2048,
     id: 'tabcade/2048-daily',

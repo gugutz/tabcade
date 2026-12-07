@@ -1,29 +1,151 @@
-@font-face{font-family:Bricolage;src:url(/fonts/bricolage.woff2)}
-@font-face{font-family:Atkinson;src:url(/fonts/atkinson-400.woff2)}
-:root{color-scheme:dark;background:#252636;color:#fff0cf;font:1rem/1.35 Atkinson,system-ui,sans-serif}
-*{box-sizing:border-box}
-body{margin:0}
-main{max-width:490px;margin:auto;padding:12px clamp(12px,3vw,20px) 16px}
-header,.readout{display:flex;align-items:center;justify-content:space-between;gap:.6rem}
-header{margin:0 0 9px}
-h1{font:800 clamp(1.17rem,5.3vw,1.8rem)/1.05 Bricolage,sans-serif;letter-spacing:-.045em;margin:0}
-time,.round,#clock{font-size:.85rem;color:#e2c9ae;font-variant-numeric:tabular-nums}
-.round{white-space:nowrap}
-#facade{position:relative;background:#5d475d;isolation:isolate;border:solid 2px #926c68;box-shadow:0 3px #161c2a}
-canvas{width:100%;height:auto;display:block;image-rendering:pixelated}
-.window{position:absolute;appearance:none;border:0;padding:0;background:transparent;border-radius:0;touch-action:manipulation}
-.window[aria-disabled="false"]{cursor:pointer}
-.window:focus-visible,.window[aria-disabled="false"]:hover{outline:3px solid #fff2be;outline-offset:0;z-index:1}
-.controls{padding:10px 0 0}
-p{margin:0}
-#message{font-size:1.05rem}
-#detail{margin-top:4px;color:#e0c9b5;font-size:.94rem}
-#action,#dismiss{margin-top:9px;min-height:42px;padding:8px 18px;border:0;border-bottom:3px solid #a75a4f;border-radius:5px;background:#ffd397;color:#382c39;font:700 1rem Bricolage,sans-serif;cursor:pointer}
-#action:focus-visible,#dismiss:focus-visible,textarea:focus-visible{outline:3px solid #b1e3d3;outline-offset:3px}
-textarea{display:block;width:100%;margin-top:8px;padding:6px;background:#363244;color:#fff0cf}
-[hidden]{display:none!important}
-@media(max-height:570px) and (min-width:480px){main{max-width:445px}}
-@media(prefers-reduced-motion:no-preference){
-  #facade[data-phase="blink"] canvas{animation:lights-out .65s ease-in-out}
-  @keyframes lights-out{0%,100%{filter:brightness(1)}45%{filter:brightness(.65)}}
+@font-face {
+  font-family: Bricolage;
+  src: url(/fonts/bricolage.woff2);
+}
+@font-face {
+  font-family: Atkinson;
+  src: url(/fonts/atkinson-400.woff2);
+}
+:root {
+  color-scheme: dark;
+  background: #252636;
+  color: #fff0cf;
+  font:
+    1rem/1.35 Atkinson,
+    system-ui,
+    sans-serif;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+main {
+  max-width: 490px;
+  margin: auto;
+  padding: 12px clamp(12px, 3vw, 20px) 16px;
+}
+header,
+.readout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+header {
+  margin: 0 0 9px;
+}
+h1 {
+  font:
+    800 clamp(1.17rem, 5.3vw, 1.8rem) / 1.05 Bricolage,
+    sans-serif;
+  letter-spacing: -0.045em;
+  margin: 0;
+}
+time,
+.round,
+#clock {
+  font-size: 0.85rem;
+  color: #e2c9ae;
+  font-variant-numeric: tabular-nums;
+}
+.round {
+  white-space: nowrap;
+}
+#facade {
+  position: relative;
+  background: #5d475d;
+  isolation: isolate;
+  border: solid 2px #926c68;
+  box-shadow: 0 3px #161c2a;
+}
+canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  image-rendering: pixelated;
+}
+.window {
+  position: absolute;
+  appearance: none;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  border-radius: 0;
+  touch-action: manipulation;
+}
+.window[aria-disabled='false'] {
+  cursor: pointer;
+}
+.window:focus-visible,
+.window[aria-disabled='false']:hover {
+  outline: 3px solid #fff2be;
+  outline-offset: 0;
+  z-index: 1;
+}
+.controls {
+  padding: 10px 0 0;
+}
+p {
+  margin: 0;
+}
+#message {
+  font-size: 1.05rem;
+}
+#detail {
+  margin-top: 4px;
+  color: #e0c9b5;
+  font-size: 0.94rem;
+}
+#action,
+#dismiss {
+  margin-top: 9px;
+  min-height: 42px;
+  padding: 8px 18px;
+  border: 0;
+  border-bottom: 3px solid #a75a4f;
+  border-radius: 5px;
+  background: #ffd397;
+  color: #382c39;
+  font:
+    700 1rem Bricolage,
+    sans-serif;
+  cursor: pointer;
+}
+#action:focus-visible,
+#dismiss:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid #b1e3d3;
+  outline-offset: 3px;
+}
+textarea {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  padding: 6px;
+  background: #363244;
+  color: #fff0cf;
+}
+[hidden] {
+  display: none !important;
+}
+@media (max-height: 570px) and (min-width: 480px) {
+  main {
+    max-width: 445px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #facade[data-phase='blink'] canvas {
+    animation: lights-out 0.65s ease-in-out;
+  }
+  @keyframes lights-out {
+    0%,
+    100% {
+      filter: brightness(1);
+    }
+    45% {
+      filter: brightness(0.65);
+    }
+  }
 }

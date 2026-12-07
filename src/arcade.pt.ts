@@ -1,7 +1,7 @@
 // Brazilian Portuguese description and controls for every arcade game, by slug.
 // arcade.ts attaches these as each game's `pt` field; a missing slug fails the build.
 // Button names inside third-party games stay as the game shows them.
-export const arcadePt: Record<string, { description: string; controls: string }> = {
+export const arcadePt: Record<string, { title?: string; description: string; controls: string }> = {
   'moto-x3m': {
     description: 'Pilote uma moto de trilha por pistas cheias de obstáculos. Segure o equilíbrio nos saltos e tire uns segundos do seu melhor tempo.',
     controls: 'Use as setas pra acelerar, frear e inclinar a moto. No celular, use os controles da tela.',
@@ -257,6 +257,11 @@ export const arcadePt: Record<string, { description: string; controls: string }>
   tabword: {
     description: 'Adivinhe a palavra do dia, em inglês, com cinco letras e seis tentativas. Cada palpite mostra quais letras estão no lugar certo e quais estão em outra posição.',
     controls: 'Digite uma palavra no teclado ou nas teclas da tela e aperte Enter. Rosa é letra certa no lugar certo; azul é letra que existe na palavra, mas em outro lugar. Palavra nova à meia-noite.',
+  },
+  'cat-from-402': {
+    title: 'Cadê o Gato do 402?',
+    description: 'Observe as janelas do prédio. Quando as persianas reabrirem, um objeto vai estar diferente. Você consegue descobrir onde o gato aprontou nas três rodadas?',
+    controls: 'Observe os apartamentos acesos por oito segundos ou escolha “Já memorizei” para fechar as persianas antes. Quando reabrirem, toque na janela que mudou. Você também pode usar Tab e Enter. Compartilhe o placar para desafiar um amigo no mesmo mistério.',
   },
   tabwing: {
     description: 'Bata as asas de um passarinho entre pilhas de abas do navegador. O percurso de hoje é igual pra todo mundo: tente quantas vezes quiser e compartilhe seu melhor voo.',
