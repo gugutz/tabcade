@@ -25,7 +25,7 @@ const facts = [
   [t.fAdded, g.added.toISOString().slice(0, 10)],
 ].filter(([, v]) => v);
 ---
-<Base title={g.title} description={g.description} image={g.cover?.src}>
+<Base title={t.seoIndie(g.title, g.dev.name.startsWith('Unknown') ? undefined : g.dev.name)} description={t.seoIndieDesc(g.title, g.description)} image={g.cover?.src}>
   <p><a href={localize('/?indie', l)}>{t.allIndies}</a></p>
   <article class="game">
     <Cover game={g} width={960} alt={t.screenshotOf(g.title)} />
