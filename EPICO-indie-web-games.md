@@ -89,7 +89,7 @@
 - [ ] Leitor de tela; tema escuro conferido só pelo CSS, não no navegador.
 - [ ] Partidas reais dos 26 jogos novos da Playgama (só conferido: página e `/export/game/<slug>` com status 200, capas e uma amostra abrindo no player).
 - [ ] Tabword e Daily 2048 em celular real (testados a 372 px na prévia).
-- [ ] Redirecionamento `/indies` no Cloudflare (o build gera uma página com meta refresh).
+- [x] Redirecionamento `/indies`: regra 301 na Cloudflare (Single Redirect, 11/12) para `/?indie`; a página com meta refresh do build fica como reserva.
 
 ## Decisões
 
