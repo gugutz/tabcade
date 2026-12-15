@@ -1,9 +1,11 @@
-# Added automatically from Show HN by scripts/scan-hn.mjs. Genre, ai, ads and mobile are guesses: fix or delete freely.
 title: "Rigged Today"
 play_url: https://rigged.today/
 source_url: https://news.ycombinator.com/item?id=50819684
-description: "Play short, free satire games about tech, money, and the news. Start with Chip Happens - no download or account needed."
-genre: other
-ads: unknown
-purchases: unknown
+description: "Teach the office robot your signature, then slip a raise under its pen before it signs your resignation. In Chip Happens, customs needs to know which chips need an export permit and which need dip."
+genre: arcade
+tags: [satire, minigames, news, puzzle]
+mobile: true
+ads: false
+purchases: false
+cover: rigged-today.gif
 added: 2026-12-10
