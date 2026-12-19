@@ -28,5 +28,35 @@
       "added": "2026-12-18"
     },
     "reason": "Confirmar a mecânica e o objetivo"
+  },
+  {
+    "id": "50953079",
+    "author": "xnil",
+    "game": {
+      "title": "DOOM2life",
+      "play_url": "https://doom2life.pages.dev",
+      "source_url": "https://news.ycombinator.com/item?id=50953079",
+      "description": "Doom in Conway's Game of Life",
+      "genre": "other",
+      "ads": "unknown",
+      "purchases": "unknown",
+      "added": "2026-12-19"
+    },
+    "reason": "Confirmar acesso gratuito"
+  },
+  {
+    "id": "50963595",
+    "author": "nergal",
+    "game": {
+      "title": "Drive",
+      "play_url": "https://nergal.se",
+      "source_url": "https://news.ycombinator.com/item?id=50963595",
+      "description": "Voxel Car Game (WebGL)",
+      "genre": "other",
+      "ads": "unknown",
+      "purchases": "unknown",
+      "added": "2026-12-19"
+    },
+    "reason": "Confirmar acesso gratuito"
   }
 ]
