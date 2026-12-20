@@ -58,5 +58,60 @@
       "added": "2026-12-19"
     },
     "reason": "Confirmar acesso gratuito"
+  },
+  {
+    "id": "50968092",
+    "author": "ada1981",
+    "game": {
+      "title": "Super Duper Says™",
+      "play_url": "https://superdupersays.com/",
+      "source_url": "https://news.ycombinator.com/item?id=50968092",
+      "description": "A party game for your TV. We asked every AI lab's models the same questions. Guess what they said.",
+      "genre": "puzzle",
+      "ads": "unknown",
+      "purchases": "unknown",
+      "added": "2026-12-20"
+    },
+    "reason": "Confirmar acesso gratuito"
+  },
+  {
+    "id": "50977507",
+    "author": "oliwary",
+    "game": {
+      "title": "Spellion",
+      "play_url": "https://spellion.org/",
+      "source_url": "https://news.ycombinator.com/item?id=50977507",
+      "description": "Play Spellion, a daily word game in five chapters. Find rare words, earn extra pages for editor requests and discover the title and blurb of your own book.",
+      "genre": "puzzle",
+      "ads": "unknown",
+      "purchases": "unknown",
+      "added": "2026-12-20"
+    },
+    "reason": "Confirmar acesso gratuito"
+  },
+  {
+    "id": "50977540",
+    "author": "abhagsain",
+    "game": {
+      "title": "Race My City",
+      "play_url": "https://racemycity.com/cities?lang=en",
+      "source_url": "https://news.ycombinator.com/item?id=50977540",
+      "description": "Race friends on real city roads, starting with Dubai. Pick a supercar or a Hala taxi and play free on your phone or computer.",
+      "genre": "racing",
+      "ads": "unknown",
+      "purchases": "unknown",
+      "added": "2026-12-20"
+    },
+    "reason": "Confirmar se roda no navegador"
+  },
+  {
+    "id": "50977561",
+    "attempts": 1,
+    "retry": {
+      "objectID": "50977561",
+      "author": "softDev23",
+      "url": "https://softdev23.com/diffective/",
+      "title": "Show HN: Diffective: Spot the Bug, a Free Debugging Game"
+    }
   }
 ]
