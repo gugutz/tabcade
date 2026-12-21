@@ -106,12 +106,77 @@
   },
   {
     "id": "50977561",
-    "attempts": 1,
-    "retry": {
-      "objectID": "50977561",
-      "author": "softDev23",
-      "url": "https://softdev23.com/diffective/",
-      "title": "Show HN: Diffective: Spot the Bug, a Free Debugging Game"
-    }
+    "author": "softDev23",
+    "game": {
+      "title": "Diffective",
+      "play_url": "https://softdev23.com/diffective/",
+      "source_url": "https://news.ycombinator.com/item?id=50977561",
+      "description": "Spot the bug in an AI coding agent's report. A free debugging game: find the claim with no proof, the line that proves it, and the trick.",
+      "genre": "other",
+      "ads": "unknown",
+      "purchases": "unknown",
+      "added": "2026-12-21"
+    },
+    "reason": "Confirmar se roda no navegador"
+  },
+  {
+    "id": "50989287",
+    "author": "Zumix",
+    "game": {
+      "title": "Smartest Country Game",
+      "play_url": "https://smartest-country.org/",
+      "source_url": "https://news.ycombinator.com/item?id=50989287",
+      "description": "Play the Smartest Country game online free — no login or queue wait! Pick your flag for 5-question quiz, Daily 5Q, Math, Color & Music on live 1500 Elo.",
+      "genre": "puzzle",
+      "ads": "unknown",
+      "purchases": "unknown",
+      "added": "2026-12-21"
+    },
+    "reason": "Confirmar se roda no navegador"
+  },
+  {
+    "id": "50989471",
+    "author": "kylling",
+    "game": {
+      "title": "Beyond All Reason in the browser",
+      "play_url": "https://bar.snowtarn.dev/replays",
+      "source_url": "https://news.ycombinator.com/item?id=50989471",
+      "description": "Watch recorded games, play a skirmish against AI or a multiplayer game with friends. No install, any device.",
+      "genre": "other",
+      "ads": "unknown",
+      "purchases": "unknown",
+      "added": "2026-12-21"
+    },
+    "reason": "Confirmar acesso gratuito"
+  },
+  {
+    "id": "50990848",
+    "author": "A_Random_Forest",
+    "game": {
+      "title": "No Dark Corners",
+      "play_url": "https://nodarkcorners.app",
+      "source_url": "https://news.ycombinator.com/item?id=50990848",
+      "description": "Light every corner with a few lanterns. A new room every day.",
+      "genre": "puzzle",
+      "ads": "unknown",
+      "purchases": "unknown",
+      "added": "2026-12-21"
+    },
+    "reason": "Confirmar acesso gratuito"
+  },
+  {
+    "id": "50992181",
+    "author": "ddtaylor",
+    "game": {
+      "title": "Sisyph++",
+      "play_url": "https://sx.meltingpotgames.com/",
+      "source_url": "https://news.ycombinator.com/item?id=50992181",
+      "description": "Sisyph++ translates TypeScript games written against Babylon.js into native C++ (CMake, Vulkan, SDL3), with a C++ reimplementation of the Babylon.js subset the game uses.",
+      "genre": "other",
+      "ads": "unknown",
+      "purchases": "unknown",
+      "added": "2026-12-21"
+    },
+    "reason": "Confirmar acesso gratuito"
   }
 ]
