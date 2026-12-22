@@ -7,8 +7,10 @@
     "curate": "node scripts/curate.mjs",
     "build": "astro build",
     "preview": "astro preview",
-    "test": "node --test \"src/**/*.test.ts\"",
-    "covers": "node scripts/covers.mjs"
+    "test": "node --test \"src/**/*.test.ts\" prototypes/tidal-rush/race.test.js",
+    "covers": "node scripts/covers.mjs",
+    "prebuild": "node scripts/build-tidal.mjs",
+    "predev": "node scripts/build-tidal.mjs"
   },
   "dependencies": {
     "astro": "^7.4.12",
@@ -17,6 +19,8 @@
     "yaml": "^2.9.1"
   },
   "devDependencies": {
-    "sharp": "^0.35.5"
+    "sharp": "^0.35.5",
+    "three": "0.180.0",
+    "vite": "8.3.8"
   }
 }

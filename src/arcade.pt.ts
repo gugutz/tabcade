@@ -297,6 +297,10 @@ export const arcadePt: Record<string, { title?: string; description: string; con
     description: 'Bata as asas de um passarinho entre pilhas de abas do navegador. O percurso de hoje é igual pra todo mundo: tente quantas vezes quiser e compartilhe seu melhor voo.',
     controls: 'Toque, clique ou aperte Espaço pra bater as asas. Passe pelos vãos sem encostar nas abas nem no chão. Percurso novo à meia-noite.',
   },
+  'tidal-rush': {
+    description: 'Fuja da onda e acelere pelas avenidas de neon em 12 pistas. Dispute três copas, desbloqueie oito carros e tente o melhor tempo do dia ou veja até onde chega com três escudos no modo Infinito.',
+    controls: 'A aceleração é automática. Vire com A/D ou as setas, segure S ou ↓ nas curvas para derrapar e use Espaço para o nitro. Recarregue com derrapagens ou no vácuo de um rival. Esc pausa. No celular, use os pedais e as setas na tela.',
+  },
   'grab-that-coin': {
     description: 'Faça tabela para pegar a moeda. Jogue em doze mesas, crie a sua ou desafie um amigo por link. A tacada mais rápida vence, mesmo que cada um jogue em um horário.',
     controls: 'Arraste em qualquer ponto da mesa na direção da tacada e solte. Quanto mais longe arrastar, mais forte. No teclado, foque a mesa, ajuste com as setas, use Shift pra mira fina e Espaço pra tacar. Em Criar mesa, arraste a moeda, a mola e até três paredes, gire as paredes 45° e acerte a sua tacada pra liberar o link do desafio.',

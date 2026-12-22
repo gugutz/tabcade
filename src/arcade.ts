@@ -51,6 +51,7 @@ import happy_glass from './assets/arcade/happy-glass.jpg';
 import twoPlayerGames from './assets/arcade/2-player-games-mini-games.jpg';
 import daily2048 from './assets/arcade/2048-daily.jpg';
 import tabwordCover from './assets/arcade/tabword.jpg';
+import tidalCover from './assets/arcade/tidal-rush.webp';
 import coinCover from './assets/arcade/grab-that-coin.jpg';
 import pilotCover from './assets/arcade/pocket-pilot.svg';
 import metroCover from './assets/arcade/last-metro.svg';
@@ -883,6 +884,23 @@ const dailyGames: ArcadeEntry[] = [
   },
 ];
 
+const tidalRush: ArcadeEntry = {
+  id: 'tabcade/tidal-rush',
+  slug: 'tidal-rush',
+  path: '/play/tidal-rush',
+  title: 'Tidal Rush',
+  developer: 'Tabcade',
+  genre: 'racing',
+  mobile: true,
+  adFree: true,
+  description: 'Outrun a breaking wave and chase neon skylines across 12 tracks. Win three cups, unlock eight cars and race the daily leaderboard or see how far three shields take you in Endless.',
+  controls: 'Acceleration is automatic. Steer with A/D or the arrows, hold S or Down while turning to drift and press Space for nitro. Drift or ride in a rival’s slipstream to recharge. Press Esc to pause. On touchscreens, use the on-screen pedals and arrows.',
+  cover: tidalCover,
+  sourceUrl: '/arcade/tidal-rush/index.html',
+  embedUrl: '/arcade/tidal-rush/index.html',
+  provider: 'Tabcade',
+};
+
 const coinGame: ArcadeEntry = {
   id: 'tabcade/pega-essa-moeda',
   slug: 'grab-that-coin',
@@ -928,7 +946,7 @@ const classics: ArcadeEntry[] = [
     provider:'Tabcade', mobile:true, adFree:true, sourceUrl:url, embedUrl:url};
 });
 
-export const arcadeGames = [...dailyGames, coinGame, ...classics, ...playgamaGames, freedoomGame, game2048].map((game) => {
+export const arcadeGames = [...dailyGames, tidalRush, coinGame, ...classics, ...playgamaGames, freedoomGame, game2048].map((game) => {
   const pt = arcadePt[game.slug];
   if (!pt) throw new Error(`src/arcade.pt.ts has no Portuguese text for ${game.slug}`);
   return { ...game, genreLabel: GENRES[game.genre], pt };

@@ -1,3 +1,4 @@
+import { tidalRush } from './tidal-rush.js';
 import { coinTables } from './coin-tables.js';
 import { library } from './library.js';
 
@@ -9,13 +10,15 @@ export default {
     const url = new URL(request.url);
     // Use the edge connection only for short-lived counters. No library keys or payloads.
     const peer = request.headers.get('CF-Connecting-IP');
-    const submission = url.pathname === '/api/coin-tables' && request.method === 'POST';
+    const tidal = url.pathname === '/api/tidal-rush';
+    const submission = (tidal || url.pathname === '/api/coin-tables') && request.method === 'POST';
     const limiter = submission ? env.TABLE_LIMIT : env.API_LIMIT;
     if (peer && limiter) {
-      const bucket = submission ? 'submission' : url.pathname.startsWith('/api/library') ? 'library' : 'coin';
+      const bucket = tidal ? 'tidal-' + request.method : submission ? 'submission' : url.pathname.startsWith('/api/library') ? 'library' : 'coin';
       const { success } = await limiter.limit({ key: bucket + ':' + peer });
       if (!success) return json({ error: 'too many requests' }, 429);
     }
+    if (tidal) return tidalRush(request, env.DB);
     if (url.pathname === '/api/coin-tables') return coinTables(request, env.DB);
     const coinEvent = url.pathname.match(/^\/api\/coin-events\/(challenge|table|community)\/(open|shot|miss|retry|win|invite)$/);
     if (coinEvent) {

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+    <meta charset="utf-8" />
+    <meta
+        name="viewport"
+        content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <link rel="icon" href="data:," />
+    <title>Tidal Rush · Tabcade Originals</title>
+    <link rel="stylesheet" href="./style.css" />
+    <body>
+        <canvas></canvas>
+        <div id="hud" hidden>
+            <div id="progress"><div></div></div>
+            <div id="place"></div>
+            <div id="stage"></div>
+            <div id="clock"></div>
+            <div id="tools">
+                <button id="music" data-audio="music">♫</button>
+                <button id="sound" data-audio="effects">FX</button>
+                <button id="pause">Ⅱ</button>
+            </div>
+            <div id="message"></div>
+            <div id="speed">
+                <span></span>
+                <small>KM/H</small>
+                <div id="tank"><div></div></div>
+                <div id="nitro"></div>
+            </div>
+            <div id="touch">
+                <button data-key="ArrowLeft">❮</button>
+                <button data-key="ArrowRight">❯</button>
+                <button data-key="ArrowDown">▼</button>
+                <button data-key="Space">N₂O</button>
+            </div>
+        </div>
+        <section hidden>
+            <div id="utility">
+                <span id="xp"></span>
+                <button id="how">Guide</button>
+                <button data-audio="music"></button>
+                <button data-audio="effects"></button>
+            </div>
+            <div id="shell">
+                <div id="brand"></div>
+                <h1>
+                    TIDAL
+                    <em>RUSH</em>
+                </h1>
+                <div id="home">
+                    <div id="desc"></div>
+                    <div class="row">
+                        <button id="track"></button>
+                        <button id="difficulty"></button>
+                    </div>
+                    <div class="row">
+                        <button id="play" disabled>RACE</button>
+                        <button id="cup"></button>
+                    </div>
+                    <div class="row">
+                        <button id="daily"></button>
+                        <button id="endless"></button>
+                    </div>
+                    <button id="garage"></button>
+                </div>
+                <div id="drawer" hidden>
+                    <button id="close"></button>
+                    <h2 id="panelTitle"></h2>
+                    <div id="panelText"></div>
+                    <div id="choices"></div>
+                </div>
+                <div id="result" hidden>
+                    <div id="table"></div>
+                    <div id="summary"></div>
+                    <div id="board" hidden></div>
+                    <button id="advance"></button>
+                    <button id="race-again"></button>
+                    <button id="submit"></button>
+                    <button id="back"></button>
+                </div>
+            </div>
+            <div id="keys"></div>
+        </section>
+        <div id="loading">
+            TIDAL RUSH /
+            <span>•••</span>
+        </div>
+        <script>
+            window.addEventListener('error', () => {
+                const el = document.getElementById('loading')
+                if (!el.hidden)
+                    el.textContent =
+                        'Could not start. Check WebGL 2 and reload.'
+            })
+        </script>
+        <script type="module" src="./main.js"></script>
+    </body>
+</html>

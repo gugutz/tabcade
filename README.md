@@ -31,6 +31,14 @@ Pocket Pilot uses 99 cities from [Natural Earth populated places](https://www.na
 
 Run `npm test` for route and replay checks. With Playwright and the local preview running, `node scripts/check-triathlon.cjs` plays the three games and checks the dated invitation in both languages. Use the same `CHROME_PATH` and `TABCADE_PORT` options as the library suite.
 
+### Tidal Rush
+
+The source is in `prototypes/tidal-rush`. Root `npm run dev` and `npm run build` regenerate the ignored player directory under `public/arcade` and include the Three.js license. For live game edits use `npm --prefix prototypes/tidal-rush ci` and `npm --prefix prototypes/tidal-rush run dev`. The checked-in GLB comes from `build_car.py` in Blender. The nine configurations share that base mesh. The environments combine generated sky and rock textures with procedural scenery, shaders and weather. Music and engines use Web Audio.
+
+Use the local Worker instructions above with migration 0005 to test `/play/tidal-rush` and `/pt/play/tidal-rush`. In Daily, submit a finished run, then check that a slower replay preserves your best time. The Worker replays inputs at 120 Hz with the starter car and Sport difficulty. Times reset at midnight UTC. Identifiers are browser-based and a valid input sequence can be automated. This is a casual leaderboard. Keep client and Worker simulation versions in sync on release and check Worker CPU usage on real submissions.
+
+After installing the game dependencies, run `npm --prefix prototypes/tidal-rush run portable` for the standalone `prototypes/tidal-rush/dist/Tidal-Rush.html`. Open it directly for local records without ranking requests. Run this after any standalone Vite build, which clears that directory.
+
 ### Grab That Coin · duels and review
 
 A V2 invitation carries the geometry and a winning velocity in its URL fragment. Both players can play at different times. Each client replays the shot at 120 physics steps per second. Fewer steps to reach the coin wins. Aiming time, retries and rendering speed do not affect the score. Sharing a rematch uses the new shot. Old V1 invitations keep their original rules. This is a friendly challenge and the solution can be recovered from the link.
