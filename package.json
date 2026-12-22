@@ -7,10 +7,10 @@
     "curate": "node scripts/curate.mjs",
     "build": "astro build",
     "preview": "astro preview",
-    "test": "node --test \"src/**/*.test.ts\" prototypes/tidal-rush/race.test.js prototypes/loose-jewel/test/core.test.js",
+    "test": "node --test \"src/**/*.test.ts\" prototypes/tidal-rush/race.test.js prototypes/loose-jewel/test/core.test.js prototypes/perihelion/test/core.test.js",
     "covers": "node scripts/covers.mjs",
-    "prebuild": "node scripts/build-tidal.mjs && node scripts/build-jewel.mjs",
-    "predev": "node scripts/build-tidal.mjs && node scripts/build-jewel.mjs"
+    "prebuild": "node scripts/build-tidal.mjs && node scripts/build-jewel.mjs && node scripts/build-kreutz.mjs",
+    "predev": "node scripts/build-tidal.mjs && node scripts/build-jewel.mjs && node scripts/build-kreutz.mjs"
   },
   "dependencies": {
     "astro": "^7.4.12",

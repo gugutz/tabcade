@@ -52,6 +52,7 @@ import twoPlayerGames from './assets/arcade/2-player-games-mini-games.jpg';
 import daily2048 from './assets/arcade/2048-daily.jpg';
 import tabwordCover from './assets/arcade/tabword.jpg';
 import tidalCover from './assets/arcade/tidal-rush.webp';
+import kreutzCover from './assets/arcade/kreutz-run.webp';
 import jewelCover from './assets/arcade/loose-jewel.webp';
 import coinCover from './assets/arcade/grab-that-coin.jpg';
 import pilotCover from './assets/arcade/pocket-pilot.svg';
@@ -902,6 +903,23 @@ const tidalRush: ArcadeEntry = {
   provider: 'Tabcade',
 };
 
+const kreutzRun: ArcadeEntry = {
+  id: 'tabcade/kreutz-run',
+  slug: 'kreutz-run',
+  path: '/play/kreutz-run',
+  title: 'Kreutz Run',
+  developer: 'Tabcade',
+  genre: 'arcade',
+  mobile: true,
+  adFree: true,
+  description: 'A comet is breaking up on its way into the Sun, and the race runs straight through it. Sunlight burns and the shadow of the fragments shields you: fly from shade to shade, shoot what stands in the way and beat three rivals to the end. The course changes every day.',
+  controls: 'Fly with the mouse or WASD. Fire with Space or the left button and lock on with E or the right one. Shift boosts, Q brakes, F rolls and deflects shots. Press Esc to pause and change the graphics. Gamepads work too. On a phone, drag to fly: the ship fires on its own.',
+  cover: kreutzCover,
+  sourceUrl: '/arcade/kreutz-run/index.html',
+  embedUrl: '/arcade/kreutz-run/index.html',
+  provider: 'Tabcade',
+};
+
 const looseJewel: ArcadeEntry = {
   id: 'tabcade/loose-jewel',
   slug: 'loose-jewel',
@@ -964,7 +982,7 @@ const classics: ArcadeEntry[] = [
     provider:'Tabcade', mobile:true, adFree:true, sourceUrl:url, embedUrl:url};
 });
 
-export const arcadeGames = [...dailyGames, looseJewel, tidalRush, coinGame, ...classics, ...playgamaGames, freedoomGame, game2048].map((game) => {
+export const arcadeGames = [...dailyGames, kreutzRun, looseJewel, tidalRush, coinGame, ...classics, ...playgamaGames, freedoomGame, game2048].map((game) => {
   const pt = arcadePt[game.slug];
   if (!pt) throw new Error(`src/arcade.pt.ts has no Portuguese text for ${game.slug}`);
   return { ...game, genreLabel: GENRES[game.genre], pt };

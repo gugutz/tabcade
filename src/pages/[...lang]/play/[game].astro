@@ -18,7 +18,7 @@ const local = game.provider === 'Tabcade';
 const isPlaygama = game.provider === 'Playgama';
 const inTour = triathlon.includes(game.slug);
 // 3D games: wide player, and Escape pauses the game instead of leaving the expanded view.
-const wide = ['tidal-rush', 'loose-jewel'].includes(game.slug);
+const wide = ['tidal-rush', 'loose-jewel', 'kreutz-run'].includes(game.slug);
 const isCoinGame = game.slug === 'grab-that-coin';
 const playerNote = {
   Playgama: t.notePlaygama,

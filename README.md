@@ -35,6 +35,10 @@ Run `npm test` for route and replay checks. With Playwright and the local previe
 
 The source is in `prototypes/loose-jewel`, which keeps its own newer Three.js. Root `npm run dev` and `npm run build` install its dependencies when missing and regenerate the ignored player in `public/arcade/loose-jewel`, a single HTML file plus the licenses. Everything is computed in the browser and nothing is sent to the server. For live edits use `npm --prefix prototypes/loose-jewel run dev`.
 
+### Kreutz Run
+
+The source is in `prototypes/perihelion`, which keeps its own newer Three.js. Root `npm run dev` and `npm run build` install its dependencies when missing and regenerate the ignored player in `public/arcade/kreutz-run`, a single 10 MB HTML file plus the licenses. Everything is computed in the browser and nothing is sent to the server. For live edits use `npm --prefix prototypes/perihelion run dev`.
+
 ### Tidal Rush
 
 The source is in `prototypes/tidal-rush`. Root `npm run dev` and `npm run build` regenerate the ignored player directory under `public/arcade` and include the Three.js license. For live game edits use `npm --prefix prototypes/tidal-rush ci` and `npm --prefix prototypes/tidal-rush run dev`. The checked-in GLB comes from `build_car.py` in Blender. The nine configurations share that base mesh. The environments combine generated sky and rock textures with procedural scenery, shaders and weather. Music and engines use Web Audio.

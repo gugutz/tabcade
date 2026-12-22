@@ -1,0 +1,1 @@
+import('../src/core.js').then(m=>{for(const sd of [1,2,3,4,5,6]){const g=m.newRun(sd,{foes:false});const pk=[];let up=0,mx=0,at=0;for(let i=0;i<60*400&&g.state=='run';i++){m.step(g,m.bot(g,{safe:true}));if(g.heat>mx){mx=g.heat;at=g.s}if(g.heat<mx-.15){if(mx>.5)pk.push((at|0)+':'+mx.toFixed(2));mx=0}if(g.heat<=0)mx=0;}console.log(sd,pk.join(' '))}})

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>Kreutz Run</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="Kreutz Run"></canvas><canvas id="o" aria-hidden="true"></canvas>
+<div id="hud" hidden>
+  <div id="place"><b>4</b><span>/4</span></div>
+  <div id="course" aria-hidden="true"><i id="me"></i></div>
+  <div id="score">0</div>
+  <div id="call"></div>
+  <div id="radio" role="status"><b></b><span></span></div>
+  <div id="hint" role="status"></div>
+  <div id="bars"><div class="bar" id="heat"><label>HEAT</label><u><i></i></u></div><div id="sunmark"></div><div class="bar" id="boost"><label>BOOST</label><u><i></i></u></div></div>
+  <div id="hull"><label>HULL</label><u></u></div>
+</div>
+<div id="touch" hidden><button data-a="lock">LOCK</button><button data-a="turbo">BOOST</button><button data-a="roll">ROLL</button><button data-a="brake">BRAKE</button></div>
+<button id="pauseBtn" hidden aria-label="Pause">II</button>
+<main id="title" class="screen" hidden><h1>KREUTZ<br>RUN</h1><p class="sub">A comet is breaking up on its way into the Sun.<br>Race through it.</p><button id="go">Start</button><p id="keys"></p><p id="best"></p></main>
+<section id="pause" class="screen" hidden><h2>Paused</h2><button id="resume">Resume</button><button id="again">Restart</button><div id="opts"></div></section>
+<section id="end" class="screen" hidden><p id="medal"></p><h2 id="endT"></h2><dl id="tally"></dl><button id="retry">Race again</button><button id="home">Title</button></section>
+<div id="load"><p>KREUTZ RUN</p><u><i></i></u><small id="err"></small></div>
+<script type="module" src="/src/main.js"></script>
+</body></html>

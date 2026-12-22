@@ -1,0 +1,6 @@
+// node test/parity.mjs   the shadow you see is the shadow the rule uses, checked along the whole course on the built game
+import { chromium } from 'playwright-core'; import assert from 'node:assert';
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome-stable', headless: true, args: ['--enable-unsafe-webgpu', '--enable-features=Vulkan', '--use-angle=vulkan', '--ignore-gpu-blocklist', '--mute-audio'] }), p = await b.newPage({ viewport: { width: 480, height: 270 } });
+let N = 0, S = 0, D = 0; await p.goto(`file://${process.cwd()}/dist/index.html?test&fixed&q=low&auto&god&seed=5`); await p.waitForFunction(() => window.__kr && document.querySelector('#load.off'), null, { timeout: 60000 }); await p.evaluate(() => { __kr.hold = true; });
+for (const s of [700, 2600, 4300, 6100, 7300, 8000, 9000, 9700, 10800, 11600, 12600, 14200, 16000, 17600, 19400, 21600, 23500, 25200, 27200, 28500, 31600]) { const r = await p.evaluate(s => { __kr.start(); __kr.jump(s); __kr.advance(2.5); return __kr.parity(260); }, s); N += r.n; S += r.same; D += r.dark; console.log(JSON.stringify(r)); }
+console.log(`${S}/${N} agree (${(S / N * 100).toFixed(1)}%), ${D} in shade`); await b.close(); assert(S / N > 0.96);

@@ -297,6 +297,10 @@ export const arcadePt: Record<string, { title?: string; description: string; con
     description: 'Bata as asas de um passarinho entre pilhas de abas do navegador. O percurso de hoje é igual pra todo mundo: tente quantas vezes quiser e compartilhe seu melhor voo.',
     controls: 'Toque, clique ou aperte Espaço pra bater as asas. Passe pelos vãos sem encostar nas abas nem no chão. Percurso novo à meia-noite.',
   },
+  'kreutz-run': {
+    description: 'Um cometa está se partindo a caminho do Sol, e a corrida passa por dentro dele. A luz queima e a sombra dos fragmentos protege: voe de sombra em sombra, atire no que estiver no caminho e chegue antes de três rivais. A pista muda todo dia.',
+    controls: 'Voe com o mouse ou WASD. Atire com Espaço ou o botão esquerdo e trave a mira com E ou o direito. Shift acelera, Q freia, F gira e desvia tiros. Esc pausa e abre a opção de gráficos. Também funciona com gamepad. No celular, arraste para voar: a nave atira sozinha. Textos do jogo em inglês.',
+  },
   'loose-jewel': {
     description: 'Um relógio parou e você é o rubi solto dentro dele. Salte por sessenta rodas girando para devolver um minuto inteiro ao relógio. O mecanismo muda todo dia e é igual para todo mundo.',
     controls: 'Um botão faz tudo: Espaço, clique ou toque. Aperte quando o rubi cruzar a marca acesa para saltar à próxima roda. Fora dela, o mesmo botão pula o aço azul. Só os saltos perfeitos dão mais corda do que se gasta. Esc pausa e abre a opção de gráficos.',
