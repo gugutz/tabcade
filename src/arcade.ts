@@ -52,6 +52,7 @@ import twoPlayerGames from './assets/arcade/2-player-games-mini-games.jpg';
 import daily2048 from './assets/arcade/2048-daily.jpg';
 import tabwordCover from './assets/arcade/tabword.jpg';
 import tidalCover from './assets/arcade/tidal-rush.webp';
+import jewelCover from './assets/arcade/loose-jewel.webp';
 import coinCover from './assets/arcade/grab-that-coin.jpg';
 import pilotCover from './assets/arcade/pocket-pilot.svg';
 import metroCover from './assets/arcade/last-metro.svg';
@@ -901,6 +902,23 @@ const tidalRush: ArcadeEntry = {
   provider: 'Tabcade',
 };
 
+const looseJewel: ArcadeEntry = {
+  id: 'tabcade/loose-jewel',
+  slug: 'loose-jewel',
+  path: '/play/loose-jewel',
+  title: 'Loose Jewel',
+  developer: 'Tabcade',
+  genre: 'arcade',
+  mobile: true,
+  adFree: true,
+  description: 'A watch has stopped and you are the ruby loose inside it. Leap across sixty spinning wheels to give it back a full minute. The movement changes every day and is the same for everyone.',
+  controls: 'One button does everything: Space, click or tap. Press as the ruby crosses the glowing notch to leap to the next wheel. Anywhere else, the same button hops over blue steel. Only perfect leaps wind the spring faster than it runs down. Press Esc to pause and change the graphics.',
+  cover: jewelCover,
+  sourceUrl: '/arcade/loose-jewel/index.html',
+  embedUrl: '/arcade/loose-jewel/index.html',
+  provider: 'Tabcade',
+};
+
 const coinGame: ArcadeEntry = {
   id: 'tabcade/pega-essa-moeda',
   slug: 'grab-that-coin',
@@ -946,7 +964,7 @@ const classics: ArcadeEntry[] = [
     provider:'Tabcade', mobile:true, adFree:true, sourceUrl:url, embedUrl:url};
 });
 
-export const arcadeGames = [...dailyGames, tidalRush, coinGame, ...classics, ...playgamaGames, freedoomGame, game2048].map((game) => {
+export const arcadeGames = [...dailyGames, looseJewel, tidalRush, coinGame, ...classics, ...playgamaGames, freedoomGame, game2048].map((game) => {
   const pt = arcadePt[game.slug];
   if (!pt) throw new Error(`src/arcade.pt.ts has no Portuguese text for ${game.slug}`);
   return { ...game, genreLabel: GENRES[game.genre], pt };

@@ -31,6 +31,10 @@ Pocket Pilot uses 99 cities from [Natural Earth populated places](https://www.na
 
 Run `npm test` for route and replay checks. With Playwright and the local preview running, `node scripts/check-triathlon.cjs` plays the three games and checks the dated invitation in both languages. Use the same `CHROME_PATH` and `TABCADE_PORT` options as the library suite.
 
+### Loose Jewel
+
+The source is in `prototypes/loose-jewel`, which keeps its own newer Three.js. Root `npm run dev` and `npm run build` install its dependencies when missing and regenerate the ignored player in `public/arcade/loose-jewel`, a single HTML file plus the licenses. Everything is computed in the browser and nothing is sent to the server. For live edits use `npm --prefix prototypes/loose-jewel run dev`.
+
 ### Tidal Rush
 
 The source is in `prototypes/tidal-rush`. Root `npm run dev` and `npm run build` regenerate the ignored player directory under `public/arcade` and include the Three.js license. For live game edits use `npm --prefix prototypes/tidal-rush ci` and `npm --prefix prototypes/tidal-rush run dev`. The checked-in GLB comes from `build_car.py` in Blender. The nine configurations share that base mesh. The environments combine generated sky and rock textures with procedural scenery, shaders and weather. Music and engines use Web Audio.

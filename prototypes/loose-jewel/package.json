@@ -1,0 +1,21 @@
+{
+  "name": "loose-jewel",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 4541 --strictPort",
+    "build": "vite build",
+    "test": "node test/core.test.js"
+  },
+  "dependencies": {
+    "polygon-clipping": "^0.15.7",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@fontsource-variable/jost": "^5.3.1",
+    "playwright-core": "^1.66.1",
+    "vite": "^8.4.5",
+    "vite-plugin-singlefile": "^2.3.4"
+  }
+}

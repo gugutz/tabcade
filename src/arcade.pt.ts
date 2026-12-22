@@ -297,6 +297,10 @@ export const arcadePt: Record<string, { title?: string; description: string; con
     description: 'Bata as asas de um passarinho entre pilhas de abas do navegador. O percurso de hoje é igual pra todo mundo: tente quantas vezes quiser e compartilhe seu melhor voo.',
     controls: 'Toque, clique ou aperte Espaço pra bater as asas. Passe pelos vãos sem encostar nas abas nem no chão. Percurso novo à meia-noite.',
   },
+  'loose-jewel': {
+    description: 'Um relógio parou e você é o rubi solto dentro dele. Salte por sessenta rodas girando para devolver um minuto inteiro ao relógio. O mecanismo muda todo dia e é igual para todo mundo.',
+    controls: 'Um botão faz tudo: Espaço, clique ou toque. Aperte quando o rubi cruzar a marca acesa para saltar à próxima roda. Fora dela, o mesmo botão pula o aço azul. Só os saltos perfeitos dão mais corda do que se gasta. Esc pausa e abre a opção de gráficos.',
+  },
   'tidal-rush': {
     description: 'Fuja da onda e acelere pelas avenidas de neon em 12 pistas. Dispute três copas, desbloqueie oito carros e tente o melhor tempo do dia ou veja até onde chega com três escudos no modo Infinito.',
     controls: 'A aceleração é automática. Vire com A/D ou as setas, segure S ou ↓ nas curvas para derrapar e use Espaço para o nitro. Recarregue com derrapagens ou no vácuo de um rival. Esc pausa. No celular, use os pedais e as setas na tela.',

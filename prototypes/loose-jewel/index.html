@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Loose Jewel</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='13' fill='%23c9a45c'/><circle cx='16' cy='16' r='8' fill='%23c4122f'/><circle cx='13' cy='13' r='2.4' fill='%23ffb3bf'/></svg>">
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<div id="game" tabindex="0" aria-label="Loose Jewel. One button game: press space, click or tap." data-pt-label="Loose Jewel. Jogo de um botão: aperte Espaço, clique ou toque.">
+  <canvas id="view"></canvas>
+  <div id="hud" hidden>
+    <svg id="dial" viewBox="-60 -60 120 120" aria-hidden="true"><g id="ticks"></g><path id="reserveBg"/><path id="reserve"/><text id="count" y="7">0</text><text id="unit" y="21" data-pt="segundos">seconds</text></svg>
+    <div id="right"><b id="score">0</b><span id="chain"></span></div>
+    <button id="pauseBtn" aria-label="Pause" data-pt-label="Pausar">❙❙</button>
+  </div>
+  <div id="word" aria-hidden="true"></div>
+  <p id="hint" role="status"></p>
+  <section id="title" class="panel" hidden>
+    <h1>Loose Jewel</h1>
+    <p class="lead" data-pt="Um relógio parou, e você é o rubi solto dentro dele. Salte de roda em roda. Cada uma devolve um segundo ao relógio. Ele precisa de sessenta.">A watch has stopped, and you are the ruby rattling around inside it. Leap from wheel to wheel. Each one gives the watch a second back. It needs sixty.</p>
+    <button class="go" id="start" data-pt="Dar corda">Start the watch</button>
+    <p class="how" data-pt="&lt;kbd&gt;Espaço&lt;/kbd&gt;, clique ou toque. É só isso de controle."><kbd>Space</kbd>, click or tap. That is every control there is.</p>
+    <p class="foot"><span id="daily"></span></p>
+  </section>
+  <section id="end" class="panel" hidden>
+    <h2 id="endTitle"></h2>
+    <p class="lead" id="endLead"></p>
+    <dl id="stats"></dl>
+    <button class="go" id="again" data-pt="Dar corda de novo">Wind it again</button>
+    <p class="foot" id="endFoot"></p>
+  </section>
+  <section id="pause" class="panel" hidden>
+    <h2 data-pt="Pausado">Paused</h2>
+    <button class="go" id="resume" data-pt="Continuar">Keep going</button>
+    <div class="opts">
+      <label><span data-pt="Gráficos">Graphics</span> <select id="quality"><option value="ultra">Ultra</option><option value="high" data-pt="Alto">High</option><option value="low" data-pt="Baixo">Low</option></select></label>
+      <label><input type="checkbox" id="sound" checked> <span data-pt="Som">Sound</span></label>
+      <button id="restart" class="plain" data-pt="Recomeçar">Start over</button>
+    </div>
+    <p class="foot" id="tech"></p>
+  </section>
+  <div id="load"><span data-pt="Montando o mecanismo">Assembling the movement</span></div>
+</div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
