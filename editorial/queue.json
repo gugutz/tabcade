@@ -178,5 +178,50 @@
       "added": "2026-12-21"
     },
     "reason": "Confirmar acesso gratuito"
+  },
+  {
+    "id": "50999724",
+    "author": "qaultradev",
+    "game": {
+      "title": "Daily games",
+      "play_url": "https://goarcade.games/daily-games/",
+      "source_url": "https://news.ycombinator.com/item?id=50999724",
+      "description": "A hand-checked directory of daily games you can play in the browser: word, logic, number and card puzzles with one new challenge a day. Vote for your favourites or submit your own.",
+      "genre": "card",
+      "ads": "unknown",
+      "purchases": "unknown",
+      "added": "2026-12-22"
+    },
+    "reason": "Confirmar acesso gratuito"
+  },
+  {
+    "id": "51005297",
+    "author": "jialatsia",
+    "game": {
+      "title": "Psyche Party",
+      "play_url": "https://psycheai.io/party",
+      "source_url": "https://news.ycombinator.com/item?id=51005297",
+      "description": "Everyone joins on their phone with a room code: no app, 2 to 20+ players, questions from their own Instagram.",
+      "genre": "other",
+      "ads": "unknown",
+      "purchases": "unknown",
+      "added": "2026-12-22"
+    },
+    "reason": "Confirmar acesso gratuito"
+  },
+  {
+    "id": "51005463",
+    "author": "hmg-ocean",
+    "game": {
+      "title": "Grid Wrangler",
+      "play_url": "https://gridalert.co.uk/grid-wrangler/play/",
+      "source_url": "https://news.ycombinator.com/item?id=51005463",
+      "description": "Grid Wrangler – keep Britain's power grid at 50 Hz (arcade game)",
+      "genre": "other",
+      "ads": "unknown",
+      "purchases": "unknown",
+      "added": "2026-12-22"
+    },
+    "reason": "Confirmar acesso gratuito"
   }
 ]
