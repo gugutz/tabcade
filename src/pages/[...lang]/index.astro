@@ -42,9 +42,9 @@ const genres = [...new Set(arcadeGames.map((g) => g.genre))]
 // The catalog descriptions are too long to sit on a picture.
 const shows = ([
   ['tidal-rush', 'Fuja da onda em 12 pistas à beira-mar. Três copas e oito carros.', 'Outrun the wave on 12 seaside tracks. Three cups and eight cars.'],
-  ['last-drop', 'Uma gota de chuva, quarenta andares de vidro. Prédio novo todo dia.', 'One raindrop, forty floors of glass. New tower every day.'],
-  ['small-craft-warning', 'Jet ski e lancha sobre ondas de verdade. Três percursos e cinco rivais.', 'Jet skis and powerboats on real waves. Three courses and five rivals.'],
   ['kreutz-run', 'Corra por dentro de um cometa caindo no Sol. Pista nova todo dia.', 'Race through a comet falling into the Sun. New course every day.'],
+  ['small-craft-warning', 'Jet ski e lancha sobre ondas de verdade. Três percursos e cinco rivais.', 'Jet skis and powerboats on real waves. Three courses and five rivals.'],
+  ['last-drop', 'Uma gota de chuva, quarenta andares de vidro. Prédio novo todo dia.', 'One raindrop, forty floors of glass. New tower every day.'],
   ['loose-jewel', 'Um rubi solto num relógio parado. Um botão só, mecanismo novo todo dia.', 'A ruby loose in a stopped watch. One button, new movement every day.'],
   ['grab-that-coin', 'Sinuca de um lance só. Desafie um amigo por link.', 'One-shot pool. Challenge a friend by link.'],
 ] as const).map(([slug, br, en]) => ({ ...inLang(bySlug(slug), lang), line: pt ? br : en }));
@@ -97,12 +97,12 @@ const shows = ([
   <section class="wrap strip"><TokenCard /></section>
 
   <section class="wrap" id="exclusivos">
-    <div class="head"><h2>{pt ? 'Só existe no Tabcade' : 'Only on Tabcade'}</h2><p>{pt ? 'Jogos 3D e de física feitos por nós, sem instalar nada.' : '3D and physics games we make ourselves. Nothing to install.'}</p></div>
+    <div class="head"><h2>{pt ? 'Só existe no Tabcade' : 'Only on Tabcade'}</h2><p>{pt ? 'Jogos 3D e de física feitos por nós, sem instalar nada.' : '3D and physics games we make ourselves. Nothing to install.'}</p><a href={url('/all?original')}>{pt ? 'Ver todos os nossos' : 'See all our games'}</a></div>
     <div class="shows">
       {shows.map((g, i) => (
         <a class="show" href={url(g.path)} data-show={g.slug}>
           <Image src={g.cover} width={1200} widths={[480, 800, 1200]} sizes="(max-width: 760px) 100vw, 60vw" alt="" loading="lazy" />
-          <span><b>{g.title}</b>{i === 0 && <small>{g.line}</small>}</span>
+          <span><b>{g.title}</b>{i < 3 && <small>{g.line}</small>}</span>
         </a>
       ))}
     </div>
@@ -244,9 +244,10 @@ const shows = ([
 
   [data-forget] { margin-left: auto; padding: 4px 0; border: 0; background: none; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
 
-  .shows { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  /* Three headliners, then the rest in a lower row. */
+  .shows { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 200px; grid-template-rows: repeat(2, 270px); gap: 16px; }
   .shows .show:first-child { grid-column: span 2; grid-row: span 2; }
-  .show { position: relative; display: block; overflow: hidden; border-radius: 16px; background: var(--ink); color: #fff; text-decoration: none; min-height: 236px; }
+  .show { position: relative; display: block; overflow: hidden; border-radius: 16px; background: var(--ink); color: #fff; text-decoration: none; }
   .show img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .show span { position: absolute; inset: auto 0 0; padding: 70px 16px 14px; background: linear-gradient(#0000, #0b0b34e6 62%); line-height: 1.35; }
   .show b { display: block; font: 800 1.35rem/1.05 var(--display); letter-spacing: -.03em; margin-bottom: 4px; }
@@ -255,7 +256,7 @@ const shows = ([
   [data-show=kreutz-run] img { height: 150%; top: -45%; object-position: 47% 50%; filter: brightness(1.35); }
   [data-show=last-drop] img { height: 130%; top: -30%; filter: brightness(1.2); }
   [data-show=small-craft-warning] img { height: 135%; top: -35%; object-position: 64% 50%; filter: brightness(1.15); }
-  [data-show=grab-that-coin] img { height: 130%; top: -30%; object-position: 88% 50%; }
+  [data-show=grab-that-coin] img { height: 165%; top: -65%; object-position: 88% 50%; }
   .show:hover { box-shadow: 0 0 0 5px var(--red); }
 
   .strip { margin-top: 40px; }
@@ -286,10 +287,9 @@ const shows = ([
     .machine { display: none; }
     .picks { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 10px; }
     .pick b { font-size: .94rem; }
-    .shows { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .shows { grid-template: none / repeat(2, minmax(0, 1fr)); grid-auto-rows: 190px; gap: 12px; }
     .shows .show:first-child, .shows .show:last-child { grid-column: 1 / -1; grid-row: auto; }
     .shows .show:first-child b { font-size: 1.35rem; } .show small { display: none; }
-    .show { min-height: 190px; }
     .genres { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -14px; padding-inline: 14px; }
   }
 </style>
