@@ -7,10 +7,10 @@
     "curate": "node scripts/curate.mjs",
     "build": "astro build",
     "preview": "astro preview",
-    "test": "node --test \"src/**/*.test.ts\" prototypes/tidal-rush/race.test.js prototypes/loose-jewel/test/core.test.js prototypes/perihelion/test/core.test.js prototypes/small-craft-warning/test/core.test.js",
+    "test": "node --test \"src/**/*.test.ts\" prototypes/tidal-rush/race.test.js prototypes/loose-jewel/test/core.test.js prototypes/perihelion/test/core.test.js prototypes/small-craft-warning/test/core.test.js prototypes/last-drop/sim.test.js",
     "covers": "node scripts/covers.mjs",
-    "prebuild": "node scripts/build-tidal.mjs && node scripts/build-jewel.mjs && node scripts/build-kreutz.mjs && node scripts/build-small-craft.mjs",
-    "predev": "node scripts/build-tidal.mjs && node scripts/build-jewel.mjs && node scripts/build-kreutz.mjs && node scripts/build-small-craft.mjs"
+    "prebuild": "node scripts/build-tidal.mjs && node scripts/build-jewel.mjs && node scripts/build-kreutz.mjs && node scripts/build-small-craft.mjs && node scripts/build-last-drop.mjs",
+    "predev": "node scripts/build-tidal.mjs && node scripts/build-jewel.mjs && node scripts/build-kreutz.mjs && node scripts/build-small-craft.mjs && node scripts/build-last-drop.mjs"
   },
   "dependencies": {
     "astro": "^7.4.12",

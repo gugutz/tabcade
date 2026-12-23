@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <link rel="icon" href="data:," />
+  <title>Last Drop · Tabcade Originals</title>
+  <link rel="stylesheet" href="./style.css" />
+  <body>
+    <canvas tabindex="0" aria-label="The rainy glass of a tower at night. Your raindrop slides down it, floor by floor."></canvas>
+    <div id="hud" hidden>
+      <div id="water" aria-live="off">39 µL</div>
+      <div id="floor">Floor 40</div>
+      <div id="track" aria-hidden="true"><div id="bar"></div></div>
+      <div id="tools">
+        <button id="sound" aria-pressed="false">Sound on</button>
+        <button id="pause">Pause</button>
+      </div>
+    </div>
+    <section id="menu">
+      <h1 class="sr">Last Drop</h1>
+      <div id="brand">Tabcade · Originals</div>
+      <div id="bottom">
+        <p id="tag">One raindrop, forty floors of glass. You evaporate as you slide: swallow other drops to keep going, and keep off the dry dust. Small drops crawl, big ones race. How far down can you get?</p>
+        <p id="over" hidden><span id="result" role="status"></span> <button id="share">Share</button></p>
+        <button id="play" disabled>Play</button>
+        <p id="keys">Drag, or use ← → / A D. Same tower for everyone today.</p>
+      </div>
+    </section>
+    <div id="paused" hidden>
+      <p>Paused</p>
+      <button id="resume">Resume</button>
+    </div>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

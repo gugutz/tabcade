@@ -54,6 +54,7 @@ import tabwordCover from './assets/arcade/tabword.jpg';
 import tidalCover from './assets/arcade/tidal-rush.webp';
 import kreutzCover from './assets/arcade/kreutz-run.webp';
 import smallCraftCover from './assets/arcade/small-craft-warning.webp';
+import lastDropCover from './assets/arcade/last-drop.webp';
 import jewelCover from './assets/arcade/loose-jewel.webp';
 import coinCover from './assets/arcade/grab-that-coin.jpg';
 import pilotCover from './assets/arcade/pocket-pilot.svg';
@@ -940,6 +941,23 @@ const smallCraftWarning: ArcadeEntry = {
   provider: 'Tabcade',
 };
 
+const lastDrop: ArcadeEntry = {
+  id: 'tabcade/last-drop',
+  slug: 'last-drop',
+  path: '/play/last-drop',
+  title: 'Last Drop',
+  developer: 'Tabcade',
+  genre: 'arcade',
+  mobile: true,
+  adFree: true,
+  description: 'You are one raindrop on the window of a forty-floor tower, in a storm at night. You evaporate as you slide: swallow other drops to keep going and keep off the dry dust. Small drops crawl and big ones race. The tower changes every day and is the same for everyone.',
+  controls: 'Steer with A/D or the arrows, or drag on the glass. The drop slides down on its own. Esc or P pauses. On a phone, drag to steer.',
+  cover: lastDropCover,
+  sourceUrl: '/arcade/last-drop/index.html',
+  embedUrl: '/arcade/last-drop/index.html',
+  provider: 'Tabcade',
+};
+
 const looseJewel: ArcadeEntry = {
   id: 'tabcade/loose-jewel',
   slug: 'loose-jewel',
@@ -1002,7 +1020,7 @@ const classics: ArcadeEntry[] = [
     provider:'Tabcade', mobile:true, adFree:true, sourceUrl:url, embedUrl:url};
 });
 
-export const arcadeGames = [...dailyGames, smallCraftWarning, kreutzRun, looseJewel, tidalRush, coinGame, ...classics, ...playgamaGames, freedoomGame, game2048].map((game) => {
+export const arcadeGames = [...dailyGames, lastDrop, smallCraftWarning, kreutzRun, looseJewel, tidalRush, coinGame, ...classics, ...playgamaGames, freedoomGame, game2048].map((game) => {
   const pt = arcadePt[game.slug];
   if (!pt) throw new Error(`src/arcade.pt.ts has no Portuguese text for ${game.slug}`);
   return { ...game, genreLabel: GENRES[game.genre], pt };

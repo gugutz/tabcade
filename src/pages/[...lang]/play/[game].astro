@@ -20,7 +20,7 @@ const local = game.provider === 'Tabcade';
 const isPlaygama = game.provider === 'Playgama';
 const inTour = triathlon.includes(game.slug);
 // 3D games use Escape to pause, so it must not also close the full view.
-const pauses = ['tidal-rush', 'loose-jewel', 'kreutz-run', 'small-craft-warning'].includes(game.slug);
+const pauses = ['tidal-rush', 'loose-jewel', 'kreutz-run', 'small-craft-warning', 'last-drop'].includes(game.slug);
 const coin = game.slug === 'grab-that-coin';
 const note = { Playgama: t.notePlaygama, 'doom-web': t.noteDoom, Tabcade: '' }[game.provider];
 // An iframe permission defaults to the source origin; allow the publisher's redirect too.

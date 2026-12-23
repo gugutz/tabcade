@@ -3,7 +3,7 @@
 **[tabcade.app](https://tabcade.app)** is a free browser arcade in English and Portuguese. No sign-up, no downloads.
 
 - **Daily challenges:** short games with the same puzzle for everyone, new every day.
-- **Tabcade Originals:** games made for the site, such as [Last Metro](https://tabcade.app/play/last-metro), [Where's the Cat from 402?](https://tabcade.app/play/cat-from-402), [Loose Jewel](https://tabcade.app/play/loose-jewel), [Kreutz Run](https://tabcade.app/play/kreutz-run), [Small Craft Warning](https://tabcade.app/play/small-craft-warning) and [Tidal Rush](https://tabcade.app/play/tidal-rush).
+- **Tabcade Originals:** games made for the site, such as [Last Metro](https://tabcade.app/play/last-metro), [Where's the Cat from 402?](https://tabcade.app/play/cat-from-402), [Loose Jewel](https://tabcade.app/play/loose-jewel), [Kreutz Run](https://tabcade.app/play/kreutz-run), [Small Craft Warning](https://tabcade.app/play/small-craft-warning), [Last Drop](https://tabcade.app/play/last-drop) and [Tidal Rush](https://tabcade.app/play/tidal-rush).
 - **Indie finds:** a community catalog of browser games that open on their developers' own sites.
 
 ## Add your game
