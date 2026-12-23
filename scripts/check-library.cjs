@@ -47,7 +47,7 @@ const quiet = async p => {
   try {
     const a = await page(),
       b = await page()
-    await a.goto(base)
+    await a.goto(base + '/all')
     await click(a, cat)
     await quiet(a)
     const key = (await shelf(a)).active
@@ -56,9 +56,9 @@ const quiet = async p => {
     await quiet(b)
     await b.waitForSelector('#link')
     assert.equal(await b.locator('#list>.card:visible').count(), 1)
-    await b.goto(base)
+    await b.goto(base + '/all')
     await b.waitForFunction(
-      () => document.querySelector('.banner [data-save="tabcade/cat-from-402"]').getAttribute('aria-pressed') === 'true'
+      () => document.querySelector('[data-filter-list] [data-save="tabcade/cat-from-402"]').getAttribute('aria-pressed') === 'true'
     )
     await Promise.all([click(a, wing), click(b, daily)])
     await wait(key, [cat, wing, daily])
@@ -72,7 +72,7 @@ const quiet = async p => {
     await wait(key, [wing, daily])
     console.log('no resurrection ok')
     const c = await page(a.context())
-    await c.goto(base)
+    await c.goto(base + '/all')
     await delay(200)
     await Promise.all([click(a, word), click(c, coin)])
     await wait(key, [wing, daily, word, coin])
@@ -89,7 +89,7 @@ const quiet = async p => {
     await click(a, word)
     await a.waitForSelector('#sync-retry')
     await wait(key, [wing, daily, coin])
-    await b.goto(base)
+    await b.goto(base + '/all')
     await b.waitForSelector('[data-filter-list] [data-save="tabcade/tabwing"][aria-pressed=true]')
     await click(b, wing)
     await wait(key, [daily, coin])
@@ -119,7 +119,7 @@ const quiet = async p => {
     console.log('delayed GET ok')
     const d = await page()
     await d.setViewportSize({ width: 375, height: 812 })
-    await d.goto(base + '/pt')
+    await d.goto(base + '/pt/all')
     await click(d, chess)
     await quiet(d)
     const own = (await shelf(d)).active
@@ -175,7 +175,7 @@ const quiet = async p => {
     }
     console.log('denied storage ok')
     const e = await page()
-    await e.goto(base)
+    await e.goto(base + '/all')
     await e.evaluate(
       ({ key, wing }) => {
         localStorage.libraryKey = key
@@ -193,7 +193,7 @@ const quiet = async p => {
     // Simulate a response lost after D1 committed. An independent later
     // removal must survive the retry of that same operation.
     const f = await page()
-    await f.goto(base)
+    await f.goto(base + '/all')
     await f.route(
       api,
       async r => {

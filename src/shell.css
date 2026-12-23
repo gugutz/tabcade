@@ -13,12 +13,12 @@
   --display: Bricolage, 'Arial Narrow', system-ui, sans-serif;
   --wrap: min(1360px, 100% - 48px);
   /* Names the shared components (LibraryStatus, Triathlon, AdSlot) still use. */
-  --card: var(--panel); --coin: var(--cab); --link: var(--text);
+  --card: var(--panel); --coin: var(--cab); --coin-text: var(--ink); --raise: var(--soft); --link: var(--text);
 }
 :root[data-paint=mint] { --cab: #5fe0b4; }
 :root[data-paint=pink] { --cab: #ff9fc0; }
 :root[data-paint=sky] { --cab: #86cdff; }
-/* Lights off: always on play pages, everywhere in the dark theme. The paint moves from the room to the machine. */
+/* Lights off: always on play pages, elsewhere unless the player picks the light theme. The paint moves from the room to the machine. */
 :root:is(.dim, [data-theme=dark]) {
   --field: #14144f; --field-text: #fff; --frame: var(--cab); --frame-text: var(--ink); --idle: #2f3189;
   --sheet: #1b1b5c; --soft: #2f3189; --shut: #2f3189; --alert: #ff9a92;
@@ -72,6 +72,9 @@ main > section { margin-block: clamp(44px, 6vw, 76px); }
 .hits p { padding: 10px; }
 .top .side { display: flex; gap: 16px; align-items: center; padding-bottom: 13px; font-weight: 700; }
 .top .side a { display: flex; gap: 7px; align-items: center; text-decoration: none; min-height: 32px; }
+
+.theme { display: grid; place-items: center; width: 34px; height: 34px; margin-block: -1px; padding: 0; border: 0; border-radius: 50%; background: none; }
+.theme:hover { background: color-mix(in srgb, currentColor 14%, #0000); }
 
 /* A game token. Filled = earned. */
 .token { display: inline-grid; place-items: center; width: 1.6em; aspect-ratio: 1; border-radius: 50%; background: var(--cab); color: var(--ink); box-shadow: inset 0 0 0 .13em var(--ink), inset 0 0 0 .22em #fff8; font: 800 1.05rem/1 var(--display); }

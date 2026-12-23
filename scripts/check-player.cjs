@@ -57,7 +57,7 @@ const { chromium } = require('playwright'),
       await p.locator('#expand').tap()
     }
     console.log('Landscape, partner click-to-start and reload OK')
-    await p.goto(base + '/pt/')
+    await p.goto(base + '/pt/all')
     for (const id of [
       'tabcade/cat-from-402',
       'makes/lava-puzzle',
@@ -65,7 +65,7 @@ const { chromium } = require('playwright'),
       'tabcade/pega-essa-moeda'
     ])
       await p.locator('[data-filter-list] [data-save="' + id + '"]').evaluate(b => b.click())
-    await p.waitForFunction(() => document.querySelector('[data-lib-count]').innerText === '4')
+    await p.waitForFunction(() => document.querySelector('[data-lib-count]').textContent.includes('4'))
     await p.setViewportSize({ width: 360, height: 740 })
     await p.goto(base + '/pt/library')
     await p.locator('#list>.card').first().waitFor()

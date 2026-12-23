@@ -52,7 +52,6 @@ const options = [
     const quick = new Set(catalog.getAttribute('data-quick')?.split(','));
     const normalize = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
     const search = form.elements.namedItem('q') as HTMLInputElement;
-    const discovery = document.querySelector<HTMLElement>('#discovery')!;
     const apply = (filters: FormData) => {
       const terms = normalize(search.value).split(/\s+/);
       const genre = filters.get('genre');
@@ -85,13 +84,11 @@ const options = [
       const random = document.querySelector<HTMLButtonElement>('#random');
       if (random) random.disabled = matches === 0;
       const url = new URL(location.href);
-      const active = [];
       const chips = document.createDocumentFragment();
       for (const field of form.elements) {
         if (!(field instanceof HTMLInputElement || field instanceof HTMLSelectElement)) continue;
         const value = String(filters.get(field.name) || '');
         if (value) {
-          active.push(field.name);
           if (field !== search) {
             const button = document.createElement('button');
             button.type = 'button';
@@ -111,15 +108,9 @@ const options = [
       }
       selected.replaceChildren(chips);
       if (url.href !== location.href) history.replaceState(history.state, '', url);
-      discovery.hidden = !!active.length || url.searchParams.has('all');
-      const current = active.length === 1 && ['classic','quick','original','indie','daily','multiplayer'].includes(active[0]) ? active[0] : discovery.hidden ? 'all' : '';
-      for (const link of document.querySelectorAll<HTMLElement>('[data-category]')) {
-        if (link.dataset.category === current) link.setAttribute('aria-current','page');
-        else link.removeAttribute('aria-current');
-      }
     };
 
-    // Links like /?indie or /?genre=puzzle open the catalog already filtered.
+    // Links like /all?indie or /all?genre=puzzle open the catalog already filtered.
     for (const [name, value] of new URL(location.href).searchParams) {
       const field = form.elements.namedItem(name);
       if (field instanceof HTMLInputElement && field.type === 'checkbox') field.checked = true;
@@ -135,12 +126,6 @@ const options = [
     });
     search.addEventListener('input', update);
     window.addEventListener('pageshow', update);
-    document.addEventListener('keydown', e => {
-      if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey && document.activeElement !== search) {
-        e.preventDefault();
-        search.focus();
-      }
-    });
     apply(new FormData(form));
   }
 </script>

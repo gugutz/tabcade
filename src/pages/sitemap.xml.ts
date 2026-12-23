@@ -3,7 +3,7 @@ import { arcadeGames } from '../arcade';
 import { games } from '../games';
 import { localize } from '../i18n';
 
-const pages = ['/', '/about', ...arcadeGames.map((g) => g.path), ...games.filter((g) => g.indexed).map((g) => `/games/${g.id}`)];
+const pages = ['/', '/all', '/about', ...arcadeGames.map((g) => g.path), ...games.filter((g) => g.indexed).map((g) => `/games/${g.id}`)];
 
 export const GET: APIRoute = ({ site }) => {
   // Every indexable page in English and under /pt, each listing both versions as hreflang alternates.

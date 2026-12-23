@@ -1,13 +1,21 @@
 ---
 import { Image } from 'astro:assets';
+import Cover from './Cover.astro';
 import { inLang, type ArcadeGame } from '../arcade';
-import { localize } from '../i18n';
-interface Props { game: ArcadeGame }
-const g = inLang(Astro.props.game, Astro.currentLocale);
+import type { Game } from '../games';
+import { genreLabel, lang, localize } from '../i18n';
+interface Props { game: ArcadeGame | Game }
+const { game } = Astro.props;
+const locale = lang(Astro.currentLocale), pt = locale === 'pt-BR';
+const indie = 'dev' in game ? game : undefined;
+const g = 'dev' in game ? undefined : inLang(game, locale);
 ---
 <li class="tile">
-  <a href={localize(g.path, g.lang)}>
-    <span class="pic"><Image src={g.cover} width={480} alt="" loading="lazy" />{g.daily && <span class="flag">{g.lang === 'pt-BR' ? 'Todo dia' : 'Daily'}</span>}</span>
-    <b>{g.title}</b><small>{g.genreLabel}</small>
+  <a href={localize(g?.path ?? '/games/' + game.id, locale)}>
+    <span class="pic">
+      {g ? <Image src={g.cover} width={480} alt="" loading="lazy" /> : <Cover game={indie!} width={480} />}
+      {indie ? <span class="flag out">Indie ↗</span> : g!.daily && <span class="flag">{pt ? 'Todo dia' : 'Daily'}</span>}
+    </span>
+    <b>{(g ?? game).title}</b><small>{genreLabel(game.genre, locale)}</small>
   </a>
 </li>

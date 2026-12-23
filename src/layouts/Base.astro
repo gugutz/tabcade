@@ -18,7 +18,7 @@ const nav = [['/', t.navGames], ['/library', t.navLibrary], ['/about', t.navAbou
     <Head {...Astro.props}/>
   </head>
   <body>
-    <slot name="header"><header class="top">
+    <header class="top">
       <a class="brand" href={localize('/', lang)}>{SITE_NAME}</a>
       <nav>
         {nav.map(([href, label]) => (
@@ -28,7 +28,7 @@ const nav = [['/', t.navGames], ['/library', t.navLibrary], ['/about', t.navAbou
         ))}
         <a class="lang" href={localize(enPath, other)} hreflang={other} lang={other} data-lang-switch={other} aria-label={t.switchLabel} title={t.switchLabel}>{t.switchShort}</a>
       </nav>
-    </header></slot>
+    </header>
     <main data-catalog-ids={[...arcadeGames, ...games].map(game => game.id).join(' ')}>{enPath !== '/library' && <LibraryStatus/>}<slot /></main>
     <footer><a href={localize('/about', lang)}>{t.navAbout}</a> · <a href={localize('/about#add', lang)}>{t.footerAdd}</a> · <a href={localize('/about#privacy', lang)}>{t.footerPrivacy}</a></footer>
     <script>
@@ -57,7 +57,6 @@ const nav = [['/', t.navGames], ['/library', t.navLibrary], ['/about', t.navAbou
   a { color: var(--link); text-underline-offset: 3px; }
   :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
   main { max-width: 1180px; margin: 0 auto; padding: 8px 16px 16px; }
-  body:has(.arcade-home) main { width: min(1220px,93%); max-width:none; padding:0 0 60px; }
   .top { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; justify-content: space-between; max-width: 1180px; margin: 0 auto; padding: 18px 16px; }
   .brand { font: 800 1.5rem/1 var(--display); letter-spacing: -.02em; text-decoration: none; color: var(--text); display: flex; align-items: center; gap: 10px; }
   .brand::before { content: ''; width: 14px; height: 22px; border-radius: 3px; background: var(--coin); box-shadow: 4px 4px 0 #ff5d8f; }

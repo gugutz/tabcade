@@ -1,5 +1,5 @@
 ---
-// The new look. Only play pages use it for now; the other pages still use Base.
+// The new look. Home, catalog and play pages use it; the other pages still use Base.
 import '../shell.css';
 import Head, { type Props as HeadProps } from '../components/Head.astro';
 import Icon from '../components/Icon.astro';
@@ -7,35 +7,38 @@ import LibraryStatus from '../components/LibraryStatus.astro';
 import { arcadeGames, dailyOrder, inLang } from '../arcade';
 import { games, SITE_NAME } from '../games';
 import { lang as toLang, localize, strings, unprefix } from '../i18n';
-type Props = HeadProps;
+type Props = HeadProps & { dim?: boolean };
+const { dim, ...head } = Astro.props;
 const lang = toLang(Astro.currentLocale), pt = lang === 'pt-BR', t = strings(lang);
 const url = (p: string) => localize(p, lang);
+const path = unprefix(Astro.url.pathname.replace(/(index)?\.html$/, '').replace(/(.)\/$/, '$1'));
 const other = pt ? 'en' : 'pt-BR';
 const daily = dailyOrder.map((slug) => { const g = inLang(arcadeGames.find((x) => x.slug === slug)!, lang); return { slug, title: g.title, href: url(g.path) }; });
 ---
 <!doctype html>
-<html lang={lang} class="dim">
+<html lang={lang} class:list={[{ dim }]} data-theme="dark">
   <head>
-    <Head {...Astro.props} themeColor="#12124a" />
-    <script is:inline>try { document.documentElement.dataset.paint = JSON.parse(localStorage.getItem('tabcade.paint')) || 'yellow' } catch {}</script>
+    <Head {...head} themeColor="#12124a" />
+    <script is:inline>try { document.documentElement.dataset.paint = JSON.parse(localStorage.getItem('tabcade.paint')) || 'yellow'; document.documentElement.dataset.theme = JSON.parse(localStorage.getItem('tabcade.theme')) || 'dark' } catch {}</script>
   </head>
   <body data-daily={JSON.stringify(daily)}>
     <header class="top">
       <div class="wrap">
         <a class="brand tab" href={url('/')}>{SITE_NAME}</a>
         <nav aria-label={pt ? 'Principal' : 'Main'}>
-          <a href={url('/?daily')}>{t.today}</a>
-          <a href={url('/?original')}>{pt ? 'Exclusivos' : 'Exclusives'}</a>
-          <a href={url('/?all')}>{t.allGames}</a>
+          <a href={url('/#hoje')}>{t.today}</a>
+          <a href={url('/#exclusivos')}>{pt ? 'Exclusivos' : 'Exclusives'}</a>
+          <a href={url('/all')} aria-current={path === '/all' ? 'page' : undefined}>{t.allGames}</a>
         </nav>
-        <form class="search" action={url('/')} role="search">
+        <form class="search" action={url('/all')} role="search">
           <Icon name="search" />
-          <input type="search" name="q" autocomplete="off" placeholder={pt ? 'Buscar' : 'Search'} aria-label={t.searchAria} />
+          <input type="search" name="q" form={path === '/all' ? 'filters' : undefined} autocomplete="off" placeholder={pt ? 'Buscar' : 'Search'} aria-label={t.searchAria} />
           <div class="hits" hidden></div>
         </form>
         <div class="side">
           <a href={url('/library')}><span class="token" data-streak title={pt ? 'Dias seguidos' : 'Days in a row'}>0</span><span>{pt ? 'Meus jogos' : 'My games'}<span data-lib-count></span></span></a>
-          <a class="lang" href={localize(unprefix(Astro.url.pathname.replace(/\.html$/, '')), other)} hreflang={other} lang={other} data-lang-switch={other} aria-label={t.switchLabel}>{t.switchShort}</a>
+          {!dim && <button class="theme" data-theme-switch aria-pressed="false" aria-label={pt ? 'Tema escuro' : 'Dark theme'} title={pt ? 'Tema escuro' : 'Dark theme'}><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor"/></svg></button>}
+          <a class="lang" href={localize(path, other)} hreflang={other} lang={other} data-lang-switch={other} aria-label={t.switchLabel}>{t.switchShort}</a>
         </div>
       </div>
     </header>
@@ -47,8 +50,8 @@ const daily = dailyOrder.map((slug) => { const g = inLang(arcadeGames.find((x) =
       </div>
     </footer>
     <nav class="dock" aria-label={pt ? 'Atalhos' : 'Shortcuts'}>
-      <a href={url('/')}><Icon name="home" />{pt ? 'Início' : 'Home'}</a>
-      <a href={url('/?all')}><Icon name="grid" />{t.allGames}</a>
+      <a href={url('/')} aria-current={path === '/' ? 'page' : undefined}><Icon name="home" />{pt ? 'Início' : 'Home'}</a>
+      <a href={url('/all')} aria-current={path === '/all' ? 'page' : undefined}><Icon name="grid" />{t.allGames}</a>
       <a href={url('/library')}><Icon name="save" />{pt ? 'Meus jogos' : 'My games'}</a>
     </nav>
     <script>

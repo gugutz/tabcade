@@ -1,709 +1,300 @@
 ---
-import { rotation } from '../../spotlight';
-import Icon from '../../components/Icon.astro';
-import reviews from '../../../editorial/reviews.json';
 import { Image } from 'astro:assets';
-import ArcadeCard from '../../components/ArcadeCard.astro';
+import Shell from '../../layouts/Shell.astro';
+import Tile from '../../components/Tile.astro';
+import TokenCard from '../../components/TokenCard.astro';
 import AdSlot from '../../components/AdSlot.astro';
-import Card from '../../components/Card.astro';
-import GameFilters from '../../components/GameFilters.astro';
-import Base from '../../layouts/Base.astro';
-import { arcadeGames, triathlon, inLang } from '../../arcade';
-import { listedGames as indies } from '../../games';
-import { genreLabel, langParams, localize, strings } from '../../i18n';
+import Icon from '../../components/Icon.astro';
+import { arcadeGames, dailyOrder, inLang, triathlon } from '../../arcade';
+import { listedGames } from '../../games';
+import { genreLabel, langParams, lang as toLang, localize, strings } from '../../i18n';
 
 export const getStaticPaths = langParams;
-const t = strings(Astro.currentLocale);
-
-const daily = arcadeGames.filter((game) => game.daily);
-const genres = [...new Set([...arcadeGames, ...indies].map((game) => game.genre))]
-  .sort()
-  .map((genre) => [genre, genreLabel(genre, Astro.currentLocale)] as const);
-const pt = Astro.currentLocale === 'pt-BR';
-const lang = pt ? 'pt-BR' : 'en';
-const other = pt ? 'en' : 'pt-BR';
-const url = (path: string) => localize(path, lang);
-const highlights = rotation.map(slug => {
-  const game = arcadeGames.find(g => g.slug === slug);
-  if (!game?.mobile) throw Error('Missing or desktop-only spotlight game ' + slug);
-  return inLang(game, lang);
-});
-const partnerPicks = ['age-of-tanks-warriors-td-war','chess-online-playing','geometry-arrow-2','domino-online-multiplayer','galaxy-clicker'];
-const partners = arcadeGames.filter(g => g.provider === 'Playgama');
-const picks = partnerPicks.map(slug => partners.find(g => g.slug === slug)!);
-const categories = [
-  ['home', '', pt ? 'Início' : 'Home'],
-  ['grid', '?all', t.allGames],
-  ['daily', '?daily', pt ? 'Diários' : 'Daily'],
-  ['grid', '?classic', pt ? 'Clássicos' : 'Classics'],
-  ['star', '?original', 'Tabcade Originals'],
-  ['friends', '?multiplayer', pt ? 'Multijogador' : t.fMultiplayer],
-  ['bolt', '?quick', pt ? 'Partidas rápidas' : 'Quick games'],
-  ['world', '?indie', 'Indie Spotlight'],
-] as const;
-const quick = ['snow-rider-3d','golf-orbit','tabwing','your-obby-parkour','basket-random','moto-x3m','geometry-arrow-2','2048','grab-that-coin','pairs','tile-shift'];
-const shelves = [
-  { icon:'play', title:pt ? 'Em destaque no fliperama' : 'Arcade picks', query:'playgama', games:picks },
-  { icon:'bolt', title:pt ? 'Partidas rápidas' : 'Quick games', query:'quick', games: quick.map(slug => arcadeGames.find(g => g.slug === slug)!) },
-  { icon:'star', title:'Tabcade Originals', query:'original', games:arcadeGames.filter(g => g.id.startsWith('tabcade/') && !['2048-daily','tabwing'].includes(g.slug)) },
-  { icon:'friends', title:pt ? 'Jogue com amigos' : 'Play with friends', query:'multiplayer', games:arcadeGames.filter(g => g.multiplayer && !partnerPicks.includes(g.slug)) },
-] as const;
-const classics = arcadeGames.filter(g => g.id.startsWith('classics/') || g.slug === '2048');
-const ratings = reviews as Record<string,{decision:string;score:number}>;
-const featured = Object.keys(ratings).filter(id => ratings[id].decision === 'feature' && ratings[id].score >= 80)
-  .sort((a,b) => ratings[b].score - ratings[a].score);
-const defaults = ['makes/lava-puzzle', 'miniotta/echo', 'tommygamedev/laser-grid', 'muliache/pastel-drive', 'holotapcards/crown-daily'];
-const spotlight = [...new Set([...featured,...defaults.filter(id => !ratings[id])])]
-  .flatMap(id => indies.filter(g => g.id === id)).slice(0,5);
-const hints: Record<string,string> = {
-  'cat-from-402': pt ? 'Memória visual' : 'Visual memory',
-  'pocket-pilot': pt ? 'Explore o mundo' : 'Explore the world',
-  'last-metro': pt ? 'Trace a rota' : 'Plan a route',
-  '2048-daily': pt ? 'Combine blocos' : 'Merge tiles',
-  tabword: pt ? 'Palavras em inglês' : 'English words',
-  tabwing: pt ? 'Desvie dos obstáculos' : 'Dodge obstacles',
+const lang = toLang(Astro.currentLocale), pt = lang === 'pt-BR', t = strings(lang);
+const url = (p: string) => localize(p, lang);
+const all = [...arcadeGames, ...listedGames];
+const how: Record<string, string> = pt ? {
+  'last-metro': 'Passe uma vez por cada estação e termine na estrela.', 'cat-from-402': 'Decore as janelas. Depois ache onde o gato mexeu.',
+  'pocket-pilot': 'Duas cidades. Qual fica mais perto?', tabwing: 'Clique ou aperte Espaço para voar entre as abas.',
+  '2048-daily': 'Junte peças iguais com as setas. Hoje o tabuleiro é o mesmo para todos.', tabword: 'Ache a palavra em inglês em seis tentativas.',
+} : {
+  'last-metro': 'Visit every station once and finish on the star.', 'cat-from-402': 'Memorize the windows. Then find what the cat moved.',
+  'pocket-pilot': 'Two cities. Which one is closer?', tabwing: 'Click or press Space to fly between the tabs.',
+  '2048-daily': 'Merge matching tiles with the arrow keys. Everyone gets the same board today.', tabword: 'Find the five-letter word in six tries.',
 };
+const daily = dailyOrder.map((slug) => inLang(arcadeGames.find((g) => g.slug === slug)!, lang));
+
+// First page of the grid, picked by hand: a bit of everything, nothing already on the first screen.
+const first = ['moto-x3m', 'snow-rider-3d', 'worldguessr', 'pool-8-ball-mania', 'basket-random', 'solitaire-the-collection',
+  'geometry-vibes', 'grow-empire', 'golf-orbit', 'bubble-boom', 'freedoom', 'your-obby-parkour', 'mahjong-classic', 'eggy-car', 'epic-battle-simulator-2',
+  'sudoku-online', 'piece-of-cake-merge--bake', 'rooftop-run', 'pairs', 'bridge-builder', 'idle-game-dev-simulator', 'tall-io', 'minesweeper',
+  'aod--art-of-defense', 'scoop-empire', 'car-smash-simulator-crash--tune', 'deadly-descent', 'tile-shift', 'basketball-stars', '2048'];
+const bySlug = (slug: string) => { const g = arcadeGames.find((x) => x.slug === slug); if (!g) throw Error('Unknown game ' + slug); return g; };
+const byId = (id: string) => { const g = all.find((x) => x.id === id); if (!g) throw Error('Unknown game ' + id); return g; };
+const indies = ['lucemia51/game-dna', 'makes/lava-puzzle', 'miniotta/echo', 'tommygamedev/laser-grid', 'holotapcards/crown-daily', 'aeskiev/matinee'].map(byId);
+// Most clicked in Search Console, 6-20 December 2026. Small numbers (1 to 4 clicks each): review monthly.
+const wanted = ['muliache/pastel-drive', 'playgama/chess-online-playing', 'playgama/age-of-tanks-warriors-td-war', 'playgama/galaxy-clicker', 'playgama/domino-online-multiplayer', 'playgama/geometry-arrow-2'].map(byId);
+const genres = [...new Set(arcadeGames.map((g) => g.genre))]
+  .map((id) => [id, genreLabel(id, lang), all.filter((g) => g.genre === id).length] as const).sort((a, b) => b[2] - a[2]);
+// The catalog descriptions are too long to sit on a picture.
+const shows = ([
+  ['tidal-rush', 'Fuja da onda em 12 pistas à beira-mar. Três copas e oito carros.', 'Outrun the wave on 12 seaside tracks. Three cups and eight cars.'],
+  ['kreutz-run', 'Corra por dentro de um cometa caindo no Sol. Pista nova todo dia.', 'Race through a comet falling into the Sun. New course every day.'],
+  ['loose-jewel', 'Um rubi solto num relógio parado. Um botão só, mecanismo novo todo dia.', 'A ruby loose in a stopped watch. One button, new movement every day.'],
+  ['grab-that-coin', 'Sinuca de um lance só. Desafie um amigo por link.', 'One-shot pool. Challenge a friend by link.'],
+] as const).map(([slug, br, en]) => ({ ...inLang(bySlug(slug), lang), line: pt ? br : en }));
 ---
-<Base title={t.homeH1} image={highlights[0].cover.src}>
-  <header slot="header" class="arcade-home">
-    <a class="brand" href={url('/')}>Tabcade</a>
-    <label class="search"><Icon name="search"/><input form="filters" type="search" name="q" placeholder={pt ? 'Buscar jogos ou gêneros' : 'Search games or genres'} aria-label={t.searchAria}/><kbd>/</kbd></label>
-    <button id="random" aria-label={pt ? 'Surpreenda-me' : 'Surprise me'}><Icon name="dice"/><span>{pt ? 'Surpreenda-me' : 'Surprise me'}</span></button>
-    <a href={url('/library')}><Icon name="save"/><span class="library-name">{pt ? 'Biblioteca' : 'Library'}</span><b data-number data-lib-count>0</b></a>
-    <a href={localize('/',other)} data-lang-switch={other} aria-label={t.switchLabel}><Icon name="world"/>{t.switchShort}</a>
-  </header>
-  <nav class="categories" aria-label={t.navGames}>
-    {categories.map(([icon,query,label]) => <a href={url('/'+query)} data-category={query.slice(1)}><Icon name={icon}/>{label}</a>)}
-  </nav>
-  <div id="discovery">
-    <div class="hero">
-      <section class="banner" aria-label={t.gameOfDay}>
-        <h1 class="sr">{t.homeH1}</h1>
-        <div aria-live="polite" class="slides">
-          {highlights.map((g,i) => {
-            const words = g.title.split(' ');
-            const accent = words.pop();
-            return <div class="slide" data-pick={g.slug} hidden={i !== 0}>
-              <Image src={g.cover} width={960} alt="" loading="lazy"/>
-              <div class="copy">
-                <div class="tag"><Icon name="star"/> {g.provider === 'Playgama' ? 'Playgama' : g.id.startsWith('classics/') ? 'Tabcade Classics' : 'Tabcade Original'}</div>
-                <h2>{words.length ? words.join(' ') + ' ' : ''}<em>{accent}</em></h2>
-                <p>{g.description}</p>
-                <div class="actions">
-                  <a class="btn" href={url(g.path)}><Icon name="play"/>{pt ? 'Jogar agora' : 'Play now'}</a>
-                  <button data-save={g.id} data-icon aria-pressed="false" aria-label={t.saveAria(g.title)}><Icon name="save"/></button>
-                </div>
-              </div>
+<Shell title={t.homeH1} image={bySlug('moto-x3m').cover.src}>
+  <script is:inline>
+    // Filter links from before the catalog had its own page, such as /?indie or /?q=chess.
+    if (/[?&](all|q|genre|daily|playgama|classic|original|quick|here|indie|featured|mobile|multiplayer|ai|noneeds|noads)(=|&|$)/.test(location.search))
+      location.replace((document.documentElement.lang === 'pt-BR' ? '/pt' : '') + '/all' + location.search);
+  </script>
+  <section class="stage" id="hoje">
+    <div class="wrap">
+      <h1>{pt ? 'Jogos grátis no navegador. Desafios novos todo dia.' : 'Free browser games. New challenges every day.'}</h1>
+      <div class="floor">
+        <div class="machine">
+          <div class="screen" id="screen">
+            <a class="poster" href={url(daily[0].path)} aria-label={(pt ? 'Jogar ' : 'Play ') + daily[0].title}><Image src={daily[0].cover} width={860} alt="" loading="lazy" /></a>
+          </div>
+          <div class="panel">
+            <div class="about" aria-live="polite"><h2 data-name>{daily[0].title}</h2><p data-how-to>{how[daily[0].slug]}</p></div>
+            <div class="keys">
+              <a data-open href={url(daily[0].path)} class="key white"><i><Icon name="expand" /></i>{pt ? 'Ampliar' : 'Bigger'}</a>
+              {daily.map((g, i) => <button data-icon data-save={g.id} data-for={g.slug} hidden={i > 0} aria-pressed="false" class="key yellow"><i><Icon name="save" /></i><span class="off">{pt ? 'Salvar' : 'Save'}</span><span class="on">{pt ? 'Salvo' : 'Saved'}</span></button>)}
+              <button data-next class="key red"><i><Icon name="right" /></i>{pt ? 'Próximo' : 'Next'}</button>
             </div>
-          })}
+          </div>
         </div>
-        <div class="step" hidden>
-          <button aria-label={pt ? 'Destaque anterior' : 'Previous pick'}><Icon name="right"/></button>
-          <button aria-label={pt ? 'Próximo destaque' : 'Next pick'}><Icon name="right"/></button>
+        <div class="today">
+          <div class="when"><h2>{t.today}</h2><p>{pt ? 'Mudam em' : 'New in'} <b data-left>…</b></p></div>
+          <ul class="picks">
+            {daily.map((g) => (
+              <li><a class="pick" href={url(g.path)} data-src={g.embedUrl} data-title={g.title} data-how={how[g.slug]} data-slug={g.slug}>
+                <span class="pic"><Image src={g.cover} width={440} alt="" loading="eager" /><span class="mark" data-progress={g.slug} hidden></span></span><b>{g.title}</b>
+              </a></li>
+            ))}
+          </ul>
+          <a class="tour" data-tour={triathlon.join(',')} href={url('/play/' + triathlon[0])}><Icon name="star" /><b>{pt ? 'Triatlo diário' : 'Daily triathlon'}</b><span>0/3</span><Icon name="right" /></a>
         </div>
-      </section>
-      <aside>
-        <h2><Icon name="daily"/>{t.today}</h2>
-        {daily.map((game) => <a class="row" href={url(game.path)}>
-          <Image src={game.cover} width={180} alt=""/>
-          <span>{inLang(game,lang).title}<small data-progress={game.slug} data-hint={hints[game.slug]}>{hints[game.slug]}</small></span><Icon name="right"/>
-        </a>)}
-        <a class="tour" data-tour={triathlon.join(',')} href={url('/play/cat-from-402')}>
-          <Icon name="star"/>{pt ? 'Triatlo diário' : 'Daily triathlon'}<span>0/3</span><Icon name="right"/>
-        </a>
-      </aside>
+      </div>
     </div>
-    <section id="recent" hidden>
-      <div class="heading"><h2><Icon name="clock"/>{pt ? 'Voltar a jogar' : 'Jump back in'}</h2>
-      <button id="forget">{pt ? 'Limpar histórico' : 'Clear history'}</button></div>
-      <ul class="shelf"></ul>
-    </section>
-    {shelves.map(s => <section>
-      <div class="heading"><h2><Icon name={s.icon}/>{s.title}</h2><a href={url('/?'+s.query)}>{pt ? 'Ver todos' : 'View all'}<Icon name="right"/></a></div>
-      <ul class="shelf">{s.games.slice(0,5).map(game => <ArcadeCard game={game} compact/>)}</ul>
-    </section>)}
-    {spotlight.length > 0 && <section>
-      <div class="heading"><h2><Icon name="world"/>Indie Spotlight</h2><a href={url('/?indie')}>{pt ? 'Ver todos' : 'View all'}<Icon name="right"/></a></div>
-      <ul class="shelf">{spotlight.map(game => <Card {game}/>)}</ul>
-    </section>}
-    <section>
-      <div class="heading"><h2><Icon name="grid"/>Tabcade Classics</h2><a href={url('/?classic')}>{pt ? 'Ver todos' : 'View all'}<Icon name="right"/></a></div>
-      <ul class="shelf">{classics.map(game => <ArcadeCard {game} compact/>)}</ul>
-    </section>
-    <AdSlot/>
-  </div>
-  <section data-game-catalog data-quick={quick.join(',')}>
-    <div class="heading"><h2>{t.allGames}</h2><a href={url('/')}>{pt ? 'Limpar filtros' : 'Clear filters'}</a></div>
-    <p class="muted" set:html={t.shelfNote}/>
-    <GameFilters {genres} count={arcadeGames.length+indies.length}/>
-    <ul class="shelf" data-filter-list>
-      {arcadeGames.map(game => <ArcadeCard {game} compact/>)}
-      {indies.map(game => <Card {game}/>)}
-    </ul>
   </section>
-</Base>
+
+  <section class="wrap" data-recent hidden>
+    <div class="head"><h2>{pt ? 'Continue de onde parou' : 'Pick up where you left off'}</h2><button data-forget>{pt ? 'Limpar histórico' : 'Clear history'}</button></div>
+    <ul class="tiles row"></ul>
+  </section>
+
+  <section class="wrap" data-wanted>
+    <div class="head"><h2>{pt ? 'Mais procurados' : 'Most wanted'}</h2><a href="#jogos">{pt ? `Ver os ${all.length} jogos` : `See all ${all.length} games`}</a></div>
+    <ul class="tiles row">{wanted.map((g) => <Tile game={g} />)}</ul>
+  </section>
+
+  <section class="wrap strip"><TokenCard /></section>
+
+  <section class="wrap" id="exclusivos">
+    <div class="head"><h2>{pt ? 'Só existe no Tabcade' : 'Only on Tabcade'}</h2><p>{pt ? 'Jogos 3D e de física feitos por nós, sem instalar nada.' : '3D and physics games we make ourselves. Nothing to install.'}</p></div>
+    <div class="shows">
+      {shows.map((g, i) => (
+        <a class="show" href={url(g.path)} data-show={g.slug}>
+          <Image src={g.cover} width={1200} widths={[480, 800, 1200]} sizes="(max-width: 760px) 100vw, 60vw" alt="" loading="lazy" />
+          <span><b>{g.title}</b>{i === 0 && <small>{g.line}</small>}</span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="wrap" id="jogos" data-grid>
+    <div class="head"><h2>{pt ? 'Todos os jogos' : 'All games'}</h2><p data-count role="status">{pt ? `${first.length} de ${all.length}` : `${first.length} of ${all.length}`}</p><a href={url('/all')}>{pt ? 'Mais filtros' : 'More filters'}</a></div>
+    <ul class="genres">
+      <li><a href={url('/all')} data-genre="" aria-current="true">{pt ? 'Todos' : 'All'}</a></li>
+      {genres.map(([id, label, n]) => <li><a href={url('/all?genre=' + id)} data-genre={id}>{label} <small>{n}</small></a></li>)}
+    </ul>
+    <ul class="tiles">{first.map((slug) => <Tile game={bySlug(slug)} />)}</ul>
+    <a class="btn more" href={url('/all')} data-more>{pt ? 'Mostrar mais jogos' : 'Show more games'}</a>
+  </section>
+
+  <AdSlot />
+
+  <section class="wrap">
+    <div class="head"><h2>{pt ? 'Achados indie' : 'Indie finds'}</h2><p>{pt ? 'De estúdios pequenos e devs solo. Abrem no site de quem fez.' : 'From small studios and solo developers. They open on the maker’s site.'}</p><a href={url('/all?indie')}>{pt ? 'Ver todos os indies' : 'See all indies'}</a></div>
+    <ul class="tiles row">{indies.map((g) => <Tile game={g} />)}</ul>
+  </section>
+</Shell>
 
 <script>
-  import { slot } from '../../spotlight';
-  const slides = [...document.querySelectorAll<HTMLElement>('[data-pick]')];
-  const steps = document.querySelector<HTMLElement>('.step')!;
-  let today = slot(new Date());
-  let current = today;
-  function showPick(index: number) {
-    current = (index + slides.length) % slides.length;
-    slides.forEach((slide,i) => slide.hidden = i !== current);
+  import { catalog, L, nextDaily, tile } from '../../shell';
+  import { clearRecent, recentGames } from '../../recent';
+
+  // On a wide screen a pick loads the real game in the machine. On a phone it is a plain link to the game page.
+  const machine = document.querySelector<HTMLElement>('.machine')!;
+  const screen = machine.querySelector<HTMLElement>('.screen')!;
+  const picks = [...document.querySelectorAll<HTMLAnchorElement>('.pick')];
+  const wide = matchMedia('(min-width: 761px)');
+  let current = '';
+  function show(pick: HTMLAnchorElement) {
+    const { slug, src, title, how } = pick.dataset;
+    if (!wide.matches || slug === current) return;
+    current = slug!;
+    for (const p of picks) p.toggleAttribute('aria-current', p === pick);
+    pick.setAttribute('aria-current', 'true');
+    machine.querySelector('[data-name]')!.textContent = title!;
+    machine.querySelector('[data-how-to]')!.textContent = how!;
+    machine.querySelector<HTMLAnchorElement>('[data-open]')!.href = pick.href;
+    for (const b of machine.querySelectorAll<HTMLElement>('[data-save]')) b.hidden = b.dataset.for !== slug;
+    const frame = document.createElement('iframe');
+    frame.title = title!;
+    frame.allow = 'clipboard-write; web-share';
+    frame.src = src!;
+    screen.replaceChildren(frame);
   }
-  showPick(today);
-  steps.hidden = false;
-  steps.querySelectorAll('button').forEach((button,i) => {
-    button.onclick = () => showPick(current + (i ? 1 : -1));
+  // The games are laid out for about 545px of height. On a shorter screen, shrink them instead of cutting them.
+  new ResizeObserver(() => screen.style.setProperty('--fit', String(Math.min(1, screen.clientHeight / 546)))).observe(screen);
+  const plain = (e: MouseEvent) => !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button);
+  for (const p of picks) p.addEventListener('click', (e) => { if (wide.matches && plain(e)) { e.preventDefault(); show(p); } });
+  const start = () => show(picks.find((p) => p.dataset.slug === nextDaily()?.slug) ?? picks[0]);
+  machine.querySelector('[data-next]')!.addEventListener('click', () => {
+    const at = picks.findIndex((p) => p.dataset.slug === current), next = nextDaily(current);
+    show(picks.find((p) => p.dataset.slug === next?.slug) ?? picks[(at + 1) % picks.length]);
   });
-  import { recentGames, clearRecent } from '../../recent';
-  function showProgress() {
-    const pt = document.documentElement.lang === 'pt-BR';
-    const now = new Date();
-    if (today !== slot(now)) { today = slot(now); showPick(today); }
-    const day = [now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
-    const read = (key: string) => {
-      try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch { return null; }
-    };
-    const rounds = read('tabcade.cat402.v2.' + day)?.length;
-    const pilot = read('tabcade.pilot.v1.' + day)?.length;
-    const trip = read('tabcade.metro.v1.' + day);
-    const metro = trip?.completed;
-    const word = read('tabword-game-' + day);
-    const wing = read('tabwing-best-' + day);
-    const board = read('tabcade-2048-bestScore-daily-' + day);
-    const done = pt ? 'Concluído ✓' : 'Completed ✓';
-    const best = pt ? 'Recorde · ' : 'Best · ';
-    const progress: Record<string,string> = {
-      'cat-from-402': rounds === 3 ? done : rounds ? rounds + '/3' : '',
-      'pocket-pilot': pilot === 5 ? done : pilot ? pilot + '/5' : '',
-      'last-metro': metro === 3 ? done : metro ? metro + '/3' : trip?.path?.length > 1 ? (pt ? 'Em jogo' : 'In progress') : '',
-      tabword: word?.finished ? done : word?.guesses?.length ? word.guesses.length + '/6' : '',
-      tabwing: wing?.tries ? best + wing.best : '',
-      '2048-daily': board ? best + board : '',
-    };
-    const tour = document.querySelector<HTMLAnchorElement>('[data-tour]')!;
-    const slugs = tour.dataset.tour!.split(',');
-    const remaining = slugs.filter(slug => progress[slug] !== done);
-    tour.querySelector('span')!.textContent = (slugs.length - remaining.length) + '/3';
-    const target = document.querySelector('[data-progress="' + (remaining[0] || slugs[0]) + '"]')!.closest('a')!;
-    tour.href = target.href;
-    for (const el of document.querySelectorAll<HTMLElement>('[data-progress]')) {
-      const result = progress[el.dataset.progress!];
-      el.textContent = result || el.dataset.hint!;
-      el.classList.toggle('progress', !!result);
-    }
+  start();
+  wide.addEventListener('change', () => { if (!current) start(); });
+
+  // The grid: 30 games in the page, the rest from the catalog on request. Without it, every control is a link to /all.
+  const grid = document.querySelector<HTMLElement>('[data-grid]')!, ul = grid.querySelector<HTMLElement>('.tiles')!;
+  const more = grid.querySelector<HTMLAnchorElement>('[data-more]')!, count = grid.querySelector('[data-count]')!;
+  const opening = [...ul.children], hrefs = opening.map((li) => li.querySelector('a')!.getAttribute('href')!);
+  const PAGE = 30;
+  let genre = '', turn = 0;
+  async function deal(next: string, add: boolean) {
+    const mine = ++turn, all = await catalog();
+    if (mine !== turn) return;
+    genre = next;
+    const pool = genre ? all.filter((g) => g.genreId === genre) : all.filter((g) => !hrefs.includes(g.href));
+    if (!add) ul.replaceChildren(...(genre ? [] : opening));
+    const from = ul.children.length - (genre ? 0 : opening.length);
+    const batch = add || genre ? pool.slice(from, from + PAGE).map(tile) : [];
+    ul.append(...batch);
+    if (add) batch[0]?.querySelector('a')!.focus({ preventScroll: true });
+    const total = pool.length + (genre ? 0 : opening.length);
+    count.textContent = L(`${ul.children.length} de ${total}`, `${ul.children.length} of ${total}`);
+    more.hidden = ul.children.length >= total;
+    more.href = grid.querySelector<HTMLAnchorElement>(`[data-genre="${genre}"]`)!.href;
+    for (const a of grid.querySelectorAll<HTMLElement>('[data-genre]')) a.dataset.genre === genre ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current');
   }
-  showProgress();
-  setInterval(showProgress, 60000);
-  for (const name of ['pageshow','storage','focus']) window.addEventListener(name, showProgress);
-  const recent = document.querySelector<HTMLElement>('#recent')!;
-  const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-filter-list] [data-slug]'));
-  function refreshRecent() {
-    const list = recent.querySelector('ul')!;
-    list.replaceChildren();
-    for (const slug of recentGames()) {
-      const source = cards.find(c => c.dataset.slug === slug);
-      if (!source) continue;
-      const card = source.cloneNode(true) as HTMLElement;
-      card.hidden = false;
-      list.append(card);
-    }
-    recent.hidden = !list.childElementCount;
-  }
-  refreshRecent();
-  window.addEventListener('pageshow', refreshRecent);
-  document.querySelector('#forget')!.addEventListener('click', () => { clearRecent(); refreshRecent(); });
-  document.querySelector('#random')!.addEventListener('click', () => {
-    const visible = Array.from(document.querySelectorAll<HTMLElement>('[data-filter-list] > .card:not([hidden])'));
-    const playable = visible.filter(c => c.dataset.slug);
-    const pool = playable.length ? playable : visible;
-    const touch = matchMedia('(pointer:coarse)').matches ? pool.filter(c => c.dataset.mobile) : [];
-    const candidates = touch.length ? touch : pool;
-    candidates[Math.floor(Math.random()*candidates.length)]?.querySelector('a')?.click();
+  grid.addEventListener('click', (e) => {
+    const a = (e.target as Element).closest<HTMLAnchorElement>('[data-genre], [data-more]');
+    if (!a || !plain(e)) return;
+    e.preventDefault();
+    const add = a === more;
+    deal(add ? genre : a.dataset.genre!, add).catch(() => { location.href = a.href; });
   });
+
+  const row = document.querySelector<HTMLElement>('[data-recent]')!;
+  async function showRecent() {
+    const slugs = recentGames(), all = slugs.length ? await catalog().catch(() => []) : [];
+    const games = slugs.flatMap((slug) => all.find((g) => g.href.endsWith('/play/' + slug)) ?? []);
+    row.querySelector('ul')!.replaceChildren(...games.map(tile));
+    row.hidden = !games.length;
+  }
+  showRecent();
+  row.querySelector('[data-forget]')!.addEventListener('click', () => { clearRecent(); showRecent(); });
+  addEventListener('pageshow', (e) => { if (e.persisted) showRecent(); });
 </script>
 
 <style>
-.arcade-home,
-.categories,
-.heading,
-.actions,
-.tag,
-.row,
-.heading h2,
-a,
-button {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-}
-.arcade-home,
-.categories {
-  width: min(1220px, 93%);
-  margin: auto;
-}
-a,
-button {
-  font: inherit;
-  color: inherit;
-  border: none;
-  background: none;
-  padding: 0;
-  text-decoration: none;
-  cursor: pointer;
-}
-a:hover,
-button:hover {
-  color: var(--coin);
-}
-.arcade-home .brand {
-  font: 800 31px var(--display);
-  letter-spacing: -1.4px;
-}
-.brand::before {
-  transform: skew(-8deg);
-  margin-right: 5px;
-  width: 17px;
-  height: 25px;
-}
-.arcade-home {
-  height: 86px;
-  gap: 32px;
-  font-weight: 700;
-}
-.search input {
-  font:
-    400 16px Atkinson,
-    sans-serif;
-  color: white;
-  background: none;
-  border: 0;
-  padding: 0;
-}
-.categories a {
-  line-height: 1.25;
-}
-h2 {
-  font-size: 26px;
-  margin: 0;
-  letter-spacing: -0.035em;
-  font-weight: 800;
-}
-.banner,
-aside {
-  line-height: 1.2;
-}
-.copy h2 {
-  letter-spacing: -0.035em;
-}
-.actions .btn {
-  font-size: 18px;
-  background: var(--coin);
-  color: var(--coin-text);
-  font-weight: 700;
-  padding: 13px 22px;
-  border: 0;
-  border-radius: 12px;
-}
-.actions .btn:hover {
-  color: var(--coin-text);
-  filter: brightness(1.08);
-}
-.actions button {
-  border: 1px solid #ffffff45;
-  border-radius: 12px;
-  width: 49px;
-  height: 49px;
-  justify-content: center;
-}
-.actions button[aria-pressed="true"] :global(svg) {
-  fill: var(--coin);
-  color: var(--coin);
-}
-.heading a,
-.heading button {
-  margin-left: auto;
-  color: var(--muted);
-}
-.heading a:hover,
-.heading button:hover {
-  color: var(--coin);
-}
-.shelf {
-  padding: 0;
-  list-style: none;
-  margin: 0;
-}
-.hero {
-  margin-top: 20px;
-}
-.search {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 0 16px;
-  background: var(--card);
-  border: 1px solid var(--line);
-  height: 46px;
-  border-radius: 14px;
-  flex: 1;
-  color: var(--muted);
-  margin: 0 auto 0 18px;
-  max-width: 560px;
-}
-.search:focus-within {
-  border-color: var(--coin);
-}
-.search input {
-  width: 100%;
-  min-width: 0;
-  outline: none !important;
-  cursor: text;
-  color: white;
-}
-input::placeholder {
-  color: var(--muted);
-}
-kbd {
-  border: 1px solid #655a84;
-  padding: 2px 7px;
-  border-radius: 5px;
-}
-.arcade-home b {
-  font-size: 13px;
-  background: #45396b;
-  padding: 3px 7px;
-  border-radius: 8px;
-}
-.categories {
-  width:100%;
-  gap: 6px;
-  overflow: auto;
-  padding: 2px 2px 5px;
-  scrollbar-width: none;
-}
-.categories a {
-  gap: 6px;
-  padding: 10px;
-  border-radius: 24px;
-  white-space: nowrap;
-  background: #2b2449;
-  font-weight: bold;
-  color: #ddd6f6;
-}
-.categories a[aria-current] {
-  background: var(--coin);
-  color: #251936;
-}
-.categories :global(svg) {
-  width: 17px;
-  height: 17px;
-}
-.hero {
-  display: grid;
-  grid-template-columns: minmax(0, 2.25fr) minmax(300px, 1fr);
-  gap: 22px;
-}
-.banner,
-aside {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 21px;
-  overflow: hidden;
-}
-.banner {
-  position: relative;
-  background: #332444;
-  isolation: isolate;
-  display: flex;
-  align-items: center;
-  min-height: 344px;
-}
-.sr {position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden}
-.slides,.slide {width:100%;min-width:0}
-.step {position:absolute;bottom:12px;left:12px;display:flex;gap:6px}
-.step button {background:#19142ee8;border:1px solid #ffffff45;color:white;border-radius:11px;display:grid;place-items:center;width:40px;height:40px;cursor:pointer}
-.step button:first-child :global(svg){transform:rotate(180deg)}
-.step button:hover {color:var(--coin)}
-.banner img {
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 66%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 36% center;
-  mask-image: linear-gradient(90deg, black 39%, transparent 82%, transparent);
-  z-index: -1;
-}
-.copy {
-  container-type: inline-size;
-  margin-left: 49%;
-  padding: 24px 24px 28px 0;
-}
-.tag {
-  color: var(--coin);
-  font:
-    bold 13px Atkinson,
-    sans-serif;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-}
-.tag :global(svg) {
-  margin-right: 0;
-}
-h1,
-h2,
-h3 {
-  font-family: var(--display);
-  letter-spacing: -0.035em;
-  margin: 0;
-  font-weight: 800;
-}
-.copy h2 {
-  overflow-wrap: normal;
-  text-wrap: balance;
-  font-size: min(14cqi, clamp(36px, 3.7vw, 56px));
-  line-height: 0.98;
-  margin: 14px 0;
-}
-.copy em {
-  font-style: normal;
-  color: var(--coin);
-}
-p {
-  line-height: 1.45;
-  color: #e3dbf4;
-  margin: 12px 0 20px;
-}
-.copy p {
-  max-width: 34ch;
-  font-size: 17px;
-}
-aside {
-  padding: 14px 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-h2 {
-  font-size: 26px;
-}
-aside h2 {
-  font-size: 23px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 6px;
-}
-aside h2 :global(svg),
-.heading :global(svg) {
-  color: var(--coin);
-  width: 24px;
-  height: 24px;
-}
-.tour {
-  grid-column:1/-1;
-  padding:9px 12px;
-  margin-top:3px;
-  font-weight:bold;
-  border-radius:12px;
-  background:#ffffff0c;
-  color:var(--coin);
-}
-.tour span {margin-left:auto}
-.tour :global(svg) {width:18px;height:18px}
-.row {
-  flex: 1;
-  text-align: left;
-  width: 100%;
-  gap: 13px;
-  min-height: 49px;
-}
-.row img {
-  width: 81px;
-  height: 49px;
-  object-fit: cover;
-  border-radius: 9px;
-}
-.row span {
-  flex: 1;
-  font: bold 17px var(--display);
-}
-.row small {
-  display: block;
-  font:
-    14px Atkinson,
-    sans-serif;
-  color: var(--muted);
-  margin-top: 3px;
-}
-.row > :global(svg) {
-  color: var(--muted);
-}
-.heading {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  margin: 32px 0 15px;
-}
-.shelf {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 22px 17px;
-}
+  .stage { background: var(--field); color: var(--field-text); margin: 0; padding: 16px 0 26px; }
+  .stage + section, .stage + [hidden] + section { margin-top: 26px; }
+  .stage ~ [data-wanted] .head { margin-bottom: 14px; }
+  h1 { font-size: clamp(1.45rem, 2.3vw, 2rem); letter-spacing: -.035em; margin-bottom: 14px; }
+  .floor { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 26px; height: clamp(440px, calc(100vh - 424px), 600px); padding-inline: 10px 0; }
 
-@media (max-width: 1290px) {
-  .categories {
-    gap: 6px;
+  .machine { display: flex; flex-direction: column; min-height: 0; }
+  .screen { position: relative; flex: 1; min-height: 0; background: var(--frame); border: 10px solid var(--frame); border-bottom-width: 8px; border-radius: 16px 16px 0 0; overflow: hidden; }
+  .screen :global(iframe) { position: absolute; left: 0; top: 0; width: calc(100% / var(--fit, 1)); height: calc(100% / var(--fit, 1)); transform: scale(var(--fit, 1)); transform-origin: 0 0; border: 0; border-radius: 8px; background: #1b1631; }
+  .poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 8px; }
+
+  .today { display: flex; flex-direction: column; min-height: 0; }
+  .when { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 12px; margin-bottom: 10px; }
+  .when h2 { font-size: 1.35rem; } .when p { white-space: nowrap; }
+  .picks { flex: 1; min-height: 0; display: grid; grid-template: repeat(3, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); gap: 12px 14px; margin: 0; padding: 0; list-style: none; }
+  .picks li { min-height: 0; }
+  .pick { display: flex; flex-direction: column; height: 100%; text-decoration: none; }
+  .pick .pic { position: relative; flex: 1; min-height: 0; border-radius: 12px; background: var(--maze); }
+  .pick img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 12px; }
+  .pick b { margin-top: 6px; font: 700 1rem/1.15 var(--display); letter-spacing: -.01em; }
+  .pick:hover .pic { box-shadow: 0 0 0 4px var(--red); }
+  .pick[aria-current] .pic { box-shadow: 0 0 0 4px var(--frame); }
+  .tour { display: flex; align-items: center; gap: 9px; margin-top: 12px; padding: 7px 12px; border-radius: 12px; background: var(--idle); text-decoration: none; line-height: 1.2; }
+  .tour:hover { box-shadow: inset 0 0 0 2px currentColor; }
+  .tour span { margin-left: auto; font-weight: 700; }
+  .mark { position: absolute; right: 7px; top: 7px; padding: 4px 8px; border-radius: 10px; background: #fff; color: var(--ink); font: 700 .85rem/1 Atkinson, sans-serif; }
+
+  /* Control panel: juts out past the screen, like the real thing. */
+  .panel { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 20px; margin: 0 -10px; padding: 10px 24px 12px; background: var(--maze); color: #fff; border-radius: 10px 10px 24px 24px; border-top: 5px solid var(--red); box-shadow: 0 8px 0 #151e93; --focus: #fff; }
+  .about h2 { font-size: 1.35rem; }
+  .about p { margin-top: 2px; line-height: 1.3; color: #dfe4ff; }
+  .keys { display: flex; gap: 20px; }
+  .key { display: flex; align-items: center; gap: 8px; padding: 0; border: 0; background: none; color: #fff; font: 700 .92rem/1 Atkinson, sans-serif; text-decoration: none; }
+  .key i { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; color: var(--ink); background: radial-gradient(circle, var(--k) 58%, var(--e) 60%); box-shadow: 0 5px 0 #0c1470; }
+  .key:hover i { filter: brightness(1.1); }
+  .key:active i { transform: translateY(4px); box-shadow: 0 1px 0 #0c1470; }
+  .key[aria-pressed=true] .off, .key[aria-pressed=false] .on { display: none; }
+  .white { --k: #fff; --e: #ccd4ff; } .yellow { --k: #ffc71f; --e: #d99c00; } .red { --k: #ff4a3d; --e: #c0201a; }
+  .key.red i { color: #fff; }
+
+  [data-forget] { margin-left: auto; padding: 4px 0; border: 0; background: none; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+  .row { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+
+  .shows { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
+  .shows .show:first-child { grid-column: span 3; }
+  .show { position: relative; display: block; overflow: hidden; border-radius: 16px; background: var(--ink); color: #fff; text-decoration: none; min-height: 236px; }
+  .show img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .show span { position: absolute; inset: auto 0 0; padding: 70px 16px 14px; background: linear-gradient(#0000, #0b0b34e6 62%); line-height: 1.35; }
+  .show b { display: block; font: 800 1.35rem/1.05 var(--display); letter-spacing: -.03em; margin-bottom: 4px; }
+  .show small { font-size: 1rem; }
+  .shows .show:first-child b { font-size: 2.3rem; }
+  [data-show=kreutz-run] img { height: 150%; top: -45%; object-position: 47% 50%; filter: brightness(1.35); }
+  [data-show=grab-that-coin] img { height: 130%; top: -30%; object-position: 88% 50%; }
+  .show:hover { box-shadow: 0 0 0 5px var(--red); }
+
+  .strip { margin-top: 40px; }
+  .strip :global(.card) { display: grid; grid-template: auto 1fr / minmax(0, 1fr) minmax(0, 1.7fr) minmax(0, 1.3fr); gap: 6px 36px; align-items: center; border-radius: 6px 26px 26px 6px; }
+  .strip :global(.card ol) { grid-area: 1 / 2 / 3 / 3; grid-template-columns: repeat(8, minmax(0, 1fr)); padding: 0 28px; border-block: 0; border-inline: 2px dashed var(--line); }
+  .strip :global(.card h2) { grid-area: 1 / 1; } .strip :global(.card .rule) { grid-area: 2 / 1; align-self: start; }
+  .strip :global(.card [data-say]) { grid-area: 1 / 3; } .strip :global(.card .paint) { grid-area: 2 / 3; }
+
+  .genres { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; padding: 0; list-style: none; }
+  .genres a { display: block; padding: 9px 15px; border-radius: 20px; background: var(--sheet); font: 700 1rem/1.2 var(--display); text-decoration: none; white-space: nowrap; }
+  .genres a:hover { box-shadow: inset 0 0 0 2px currentColor; }
+  .genres a[aria-current] { background: var(--maze); color: #fff; }
+  .genres small { font: 400 .88rem Atkinson, sans-serif; margin-left: 3px; }
+  .more { display: flex; margin: 28px auto 0; width: max-content; }
+  .more[hidden] { display: none; }
+
+  @media (max-width: 1080px) {
+    .floor { grid-template-columns: minmax(0, 1fr); height: auto; }
+    .screen { flex: none; height: 440px; }
+    .picks { grid-template: auto / repeat(6, minmax(0, 1fr)); }
+    .pick .pic { flex: none; aspect-ratio: 16/10; }
+    .row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .shows { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .shows .show:first-child { grid-column: 1 / -1; }
+    .strip :global(.card) { display: flex; align-items: stretch; }
+    .strip :global(.card ol) { padding: 14px 0; border-inline: 0; border-block: 2px dashed var(--line); }
   }
-  .categories a {
-    font-size: 15px;
-    padding: 10px 11px;
-    gap: 6px;
+  @media (max-width: 760px) {
+    .stage { padding: 14px 0 20px; }
+    .floor { padding: 0; }
+    .machine { display: none; }
+    .picks { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 10px; }
+    .pick b { font-size: .94rem; }
+    .row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .shows { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .shows .show:first-child { grid-column: auto; } .shows .show:first-child b { font-size: 1.35rem; } .show small { display: none; }
+    .show { min-height: 190px; }
+    .genres { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -14px; padding-inline: 14px; }
   }
-}
-@media (max-width: 1220px) {
-  .categories a {
-    font-size: 14px;
-    padding: 10px 9px;
-  }
-  .categories :global(svg) {
-    display: none;
-  }
-}
-@media (max-width: 1100px) {
-  .arcade-home {
-    gap: 14px;
-  }
-  .search {
-    margin: 0 auto 0 0;
-  }
-  .copy {
-    margin-left: 43%;
-    padding-right: 12px;
-  }
-  .hero {
-    gap: 14px;
-  }
-  aside {
-    padding: 16px;
-  }
-  .copy p {
-    font-size: 15px;
-  }
-  .actions .btn {
-    padding: 14px;
-  }
-}
-@media (max-width: 900px) {
-  .hero {
-    grid-template-columns: 1fr;
-  }
-  .shelf {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .arcade-home {
-    flex-wrap: wrap;
-    height: auto;
-    padding: 16px 0;
-  }
-  .brand {
-    margin-right: auto;
-  }
-  .search {
-    order: 5;
-    flex-basis: 100%;
-    max-width: none;
-  }
-  .copy {
-    margin-left: 50%;
-  }
-  aside {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-  }
-  aside h2 {
-    grid-column: 1/-1;
-  }
-}
-@media (max-width: 600px) {
-  .shelf {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px 10px;
-  }
-  .banner {
-    align-items: end;
-  }
-  .banner img {
-    width: 100%;
-    height: 225px;
-    mask-image: linear-gradient(black 50%, transparent 87%);
-  }
-  .copy {
-    margin: 184px 0 0;
-    padding: 16px;
-  }
-  .arcade-home .brand {
-    font-size: 23px;
-  }
-  .arcade-home .library-name { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
-  .arcade-home span:not(.library-name),
-  kbd,
-  .row :global(svg),
-  .row small {
-    display: none;
-  }
-  .arcade-home {
-    gap: 9px;
-  }
-  .heading h2,
-  aside h2 {
-    font-size: 20px;
-  }
-  .step { inset: 12px 12px auto auto; }
-  .heading a,
-  .heading button {
-    white-space: nowrap;
-    font-size: 14px;
-  }
-  .heading {
-    margin-top: 23px;
-  }
-  .row {
-    gap: 6px;
-    min-height: 46px;
-  }
-  .row img {
-    width: 42px;
-    height: 38px;
-  }
-  .row span {
-    font-size: 14px;
-    overflow-wrap: anywhere;
-  }
-  aside {
-    padding: 12px;
-  }
-  .hero {
-    margin-top: 10px;
-  }
-  .actions .btn {
-    font-size: 16px;
-  }
-}
-  @media(max-width:600px) {
-    .categories a[data-category][aria-current] { order:-4; }
-    .categories [data-category=""][aria-current] { display:none; }
-    .categories [data-category=indie] { order:-1; }
-    .categories [data-category=daily] { order:-2; }
-    .categories [data-category=all] { order:-3; }
-    .copy { margin-top:155px; }
-    .banner img { height:195px; }
-    .copy h2 { font-size:min(14cqi, 34px); }
-    .copy p { margin:8px 0 12px; }
-  }
-  .row small.progress { display:block; color:var(--coin); }
 </style>

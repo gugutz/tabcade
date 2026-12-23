@@ -2,8 +2,8 @@
 import { addDays, dailyProgress, dayKey, PAINTS, streak, week } from './progress';
 
 const pt = document.documentElement.lang === 'pt-BR';
-const L = (br: string, en: string) => (pt ? br : en);
-interface Hit { title: string; href: string; genre: string; indie: boolean; pic: string; text: string }
+export const L = (br: string, en: string) => (pt ? br : en);
+interface Hit { title: string; href: string; genre: string; genreId: string; daily: boolean; indie: boolean; pic: string; text: string }
 
 const read = (key: string) => { try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch { return null; } };
 const write = (key: string, value: unknown) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} };
@@ -11,9 +11,26 @@ const list = (key: string): string[] => { const v = read(key); return Array.isAr
 const DAYS = 'tabcade.fichas', PAINT = 'tabcade.paint';
 
 let index: Promise<Hit[]> | undefined;
-const catalog = () => (index ??= fetch((pt ? '/pt' : '') + '/catalog.json')
+export const catalog = (): Promise<Hit[]> => (index ??= fetch((pt ? '/pt' : '') + '/catalog.json')
   .then((r) => { if (!r.ok) throw Error(String(r.status)); return r.json(); })
   .catch((e) => { index = undefined; throw e; }));
+
+export function tile(g: Hit) {
+  const li = document.createElement('li');
+  li.className = 'tile';
+  li.innerHTML = '<a><span class="pic"><img alt="" loading="lazy"></span><b></b><small></small></a>';
+  li.querySelector('a')!.href = g.href;
+  li.querySelector('img')!.src = g.pic;
+  li.querySelector('b')!.textContent = g.title;
+  li.querySelector('small')!.textContent = g.genre;
+  if (g.indie || g.daily) {
+    const flag = document.createElement('span');
+    flag.className = g.indie ? 'flag out' : 'flag';
+    flag.textContent = g.indie ? 'Indie ↗' : L('Todo dia', 'Daily');
+    li.querySelector('.pic')!.append(flag);
+  }
+  return li;
+}
 
 // Weekly card
 const DAILY = JSON.parse(document.body.dataset.daily!) as { slug: string; title: string; href: string }[];
@@ -28,6 +45,16 @@ function refresh() {
   }
   const run = streak(days, now), total = days.length;
   for (const el of document.querySelectorAll('[data-streak]')) el.textContent = String(run);
+  for (const el of document.querySelectorAll<HTMLElement>('[data-progress]')) {
+    const p = done[el.dataset.progress!];
+    el.hidden = !p?.played;
+    el.textContent = p?.done ? '✓' : p?.label ?? '';
+  }
+  for (const el of document.querySelectorAll<HTMLAnchorElement>('[data-tour]')) {
+    const legs = el.dataset.tour!.split(','), open = legs.filter((slug) => !done[slug].done);
+    el.querySelector('span')!.textContent = legs.length - open.length + '/' + legs.length;
+    el.href = DAILY.find((g) => g.slug === (open[0] ?? legs[0]))!.href;
+  }
   for (const card of document.querySelectorAll<HTMLElement>('[data-card]')) {
     const names = L('seg ter qua qui sex sáb dom', 'Mon Tue Wed Thu Fri Sat Sun').split(' ');
     card.querySelector('ol')!.replaceChildren(...[null, ...week(now)].map((day, i) => {
@@ -55,6 +82,8 @@ function refresh() {
       b.setAttribute('aria-pressed', String((read(PAINT) ?? 'yellow') === p.id));
     }
   }
+  const left = Math.max(1, Math.ceil((+new Date(addDays(now, 1) + 'T00:00:00') - Date.now()) / 6e4));
+  for (const el of document.querySelectorAll('[data-left]')) el.textContent = Math.floor(left / 60) + ' h ' + (left % 60) + ' min';
   if (earned) toast(run);
   document.dispatchEvent(new Event('daily'));
 }
@@ -84,6 +113,17 @@ document.addEventListener('click', (e) => {
   refresh();
 });
 
+// Theme
+const theme = document.querySelector<HTMLElement>('[data-theme-switch]');
+const showTheme = () => theme?.setAttribute('aria-pressed', String(document.documentElement.dataset.theme === 'dark'));
+theme?.addEventListener('click', () => {
+  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = next;
+  write('tabcade.theme', next);
+  showTheme();
+});
+showTheme();
+
 // Search
 const form = document.querySelector<HTMLFormElement>('.search')!;
 const input = form.querySelector('input')!, hits = form.querySelector<HTMLElement>('.hits')!;
@@ -92,7 +132,8 @@ const matches = (text: string, q: string) => fold(q).trim().split(/\s+/).every((
 let turn = 0;
 input.addEventListener('input', async () => {
   const q = input.value.trim(), mine = ++turn;
-  if (!q) { hits.hidden = true; return; }
+  // The full catalog filters its own cards as you type.
+  if (!q || document.querySelector('[data-game-catalog]')) { hits.hidden = true; return; }
   const all: Hit[] | null = await catalog().catch(() => null);
   if (mine !== turn || !all) return;
   // Titles beat other matches; games that open here beat games that leave the site.

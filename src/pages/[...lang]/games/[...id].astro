@@ -30,7 +30,7 @@ const facts = [
 ].filter(([, v]) => v);
 ---
 <Base noindex={!g.indexed} title={feature?.[l === 'en' ? 'en' : 'pt'] ?? t.seoIndie(g.title, g.dev.name.startsWith('Unknown') ? undefined : g.dev.name)} description={g.listed && !feature ? t.seoIndieDesc(g.title, description) : description} image={g.cover?.src}>
-  <p><a href={localize('/?indie', l)}>{t.allIndies}</a></p>
+  <p><a href={localize('/all?indie', l)}>{t.allIndies}</a></p>
   <article class="game">
     <div>
       <Cover game={g} width={960} alt="" />
@@ -51,7 +51,7 @@ const facts = [
       <p class="actions">
         {g.listed
           ? <a class="btn" href={g.play_url} target="_blank" rel="noopener">{t.playDevSite}</a>
-          : <a class="btn" href={localize('/?indie', l)}>{l === 'en' ? 'Discover other games' : 'Conhecer outros jogos'}</a>}
+          : <a class="btn" href={localize('/all?indie', l)}>{l === 'en' ? 'Discover other games' : 'Conhecer outros jogos'}</a>}
         <button class="btn ghost" type="button" data-save={g.id} aria-pressed="false">{t.save}</button>
       </p>
       {next && <p>{l === 'en' ? 'Also on Tabcade' : 'Jogue também no Tabcade'} · <a href={localize(next.path, l)}>{inLang(next, l).title}</a></p>}

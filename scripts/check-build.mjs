@@ -17,7 +17,7 @@ for (const file of readdirSync('dist', { recursive: true })) {
   const en = path.replace(/^\/pt(?=\/|$)/, '') || '/'
   const pt = en === '/' ? '/pt' : '/pt' + en
   if (en === '/indies') {
-    assert.ok(noindex && html.includes('url=/?indie'))
+    assert.ok(noindex && html.includes('url=/all?indie'))
     continue
   }
   if (en === '/404') assert.ok(noindex)

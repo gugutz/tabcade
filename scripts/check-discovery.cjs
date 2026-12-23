@@ -22,7 +22,9 @@ const base = 'http://127.0.0.1:' + port
       const home = base + locale + '/'
       const visible = page.locator('[data-filter-list] > .card:visible')
       await page.goto(home + '?classic')
-      await page.waitForSelector('[data-category=classic][aria-current]')
+      // Filter links from before the catalog had its own page land on it.
+      await page.waitForURL('**/all?classic**')
+      await page.waitForSelector('input[name=classic]:checked', { state: 'attached' })
       assert.equal(await visible.count(), 5)
       const capture = async name => {
         if (process.env.TABCADE_SHOTS)
@@ -34,33 +36,39 @@ const base = 'http://127.0.0.1:' + port
         await page.locator('[data-selected] button').click()
         assert.ok((await visible.count()) > 5)
       }
-      await page.goto(home + '?featured')
+      await page.goto(home.slice(0, -1) + '/all?featured')
       await page.waitForSelector('input[name=featured]:checked', { state: 'attached' })
       assert.ok((await visible.count()) > 0)
       assert.equal(await page.locator('[data-filter-list] .card:visible:not([data-featured="1"])').count(), 0)
       await capture('picks')
-      await page.goto(home + '?playgama')
+      await page.goto(home.slice(0, -1) + '/all?playgama')
       await page.waitForSelector('input[name=playgama]:checked', { state: 'attached' })
       assert.equal(await visible.count(), 60)
       await page.goto(home)
-      await page.waitForSelector('.step button')
-      const picks = await page.evaluate(() => {
-        const result = []
-        for (let i = 0; i <= 20; i++) {
-          const slide = document.querySelector('[data-pick]:not([hidden])')
-          const title = slide.querySelector('h2')
-          const fits = title.scrollWidth <= title.clientWidth &&
-            title.querySelector('em').getClientRects().length === 1 &&
-            document.documentElement.scrollWidth <= innerWidth
-          result.push([slide.dataset.pick, slide.querySelector('.tag').textContent.trim(), fits])
-          document.querySelector('.step button:last-child').click()
-        }
-        return result
-      })
-      assert.deepEqual(picks.pop(), picks[0])
-      assert.equal(new Set(picks.map(([slug]) => slug)).size, 20)
-      assert.equal(picks.filter(([, tag]) => tag === 'Playgama').length, 12)
-      assert.deepEqual(picks.filter(([, , fits]) => !fits), [])
+      // Home: six dailies, a grid that grows and filters, and links that still work without the catalog file.
+      const tiles = page.locator('[data-grid] .tile')
+      assert.equal(await page.locator('.pick').count(), 6)
+      assert.equal(await tiles.count(), 30)
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+      await page.locator('[data-more]').click()
+      await page.waitForFunction(() => document.querySelectorAll('[data-grid] .tile').length === 60)
+      assert.equal(await tiles.evaluateAll(list => new Set(list.map(li => li.querySelector('a').href)).size), 60)
+      await page.locator('[data-genre=puzzle]').click()
+      await page.waitForFunction(() => document.querySelector('[data-genre=puzzle]').hasAttribute('aria-current'))
+      const puzzles = Number(await page.locator('[data-genre=puzzle] small').innerText())
+      assert.ok((await page.locator('[data-count]').innerText()).endsWith(' ' + puzzles))
+      if (width > 760) {
+        const name = page.locator('[data-name]')
+        const before = await name.innerText()
+        await page.locator('.machine iframe').waitFor()
+        await page.locator('[data-next]').click()
+        assert.notEqual(await name.innerText(), before)
+        assert.equal(await page.locator('.machine [data-save]:visible').count(), 1)
+      } else {
+        assert.equal(await page.locator('.machine iframe').count(), 0)
+      }
+      await capture('home')
+      await page.goto(home.slice(0, -1) + '/all')
       const q = page.locator('input[name=q]')
       await q.fill('estelares pares')
       assert.equal(await visible.count(), 1)

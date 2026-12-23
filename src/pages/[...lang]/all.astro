@@ -1,0 +1,48 @@
+---
+// The full catalog, in HTML so every game stays one link away. Filters live in the query: /all?indie, /all?genre=puzzle.
+import Shell from '../../layouts/Shell.astro';
+import ArcadeCard from '../../components/ArcadeCard.astro';
+import Card from '../../components/Card.astro';
+import GameFilters from '../../components/GameFilters.astro';
+import Icon from '../../components/Icon.astro';
+import { arcadeGames } from '../../arcade';
+import { listedGames } from '../../games';
+import { genreLabel, langParams, strings } from '../../i18n';
+
+export const getStaticPaths = langParams;
+const t = strings(Astro.currentLocale), pt = Astro.currentLocale === 'pt-BR';
+const all = [...arcadeGames, ...listedGames];
+const genres = [...new Set(all.map((g) => g.genre))].sort().map((g) => [g, genreLabel(g, Astro.currentLocale)] as const);
+const quick = ['snow-rider-3d', 'golf-orbit', 'tabwing', 'your-obby-parkour', 'basket-random', 'moto-x3m', 'geometry-arrow-2', '2048', 'grab-that-coin', 'pairs', 'tile-shift'];
+---
+<Shell title={t.allGames} description={pt ? `Os ${all.length} jogos do Tabcade em uma página só. Filtre por gênero, jogos para celular, com amigos ou indies.` : `All ${all.length} Tabcade games on one page. Filter by genre, phone support, multiplayer or indie.`}>
+  <section class="wrap" data-game-catalog data-quick={quick.join(',')}>
+    <div class="head"><h1>{t.allGames}</h1><button id="random" class="btn"><Icon name="dice" />{pt ? 'Surpreenda-me' : 'Surprise me'}</button></div>
+    <p class="muted" set:html={t.shelfNote} />
+    <GameFilters {genres} count={all.length} />
+    <ul class="cards" data-filter-list>
+      {arcadeGames.map((game) => <ArcadeCard {game} compact />)}
+      {listedGames.map((game) => <Card {game} />)}
+    </ul>
+  </section>
+</Shell>
+
+<script>
+  document.querySelector('#random')!.addEventListener('click', () => {
+    const visible = [...document.querySelectorAll<HTMLElement>('[data-filter-list] > .card:not([hidden])')];
+    const playable = visible.filter((c) => c.dataset.slug);
+    const pool = playable.length ? playable : visible;
+    const touch = matchMedia('(pointer:coarse)').matches ? pool.filter((c) => c.dataset.mobile) : [];
+    const candidates = touch.length ? touch : pool;
+    candidates[Math.floor(Math.random() * candidates.length)]?.querySelector('a')?.click();
+  });
+</script>
+
+<style>
+  section { margin-top: 28px !important; }
+  h1 { font-size: clamp(2rem, 4vw, 3rem); }
+  .head { align-items: center; }
+  .head .btn { margin-left: auto; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(200px, 44%), 1fr)); gap: 22px 16px; margin-top: 18px; }
+  @media (max-width: 760px) { h1 { font-size: 1.7rem; } .head .btn { min-height: 44px; padding: 8px 14px; font-size: 1rem; } }
+</style>

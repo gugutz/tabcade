@@ -12,5 +12,5 @@ export default defineConfig({
     routing: { prefixDefaultLocale: false },
   },
   // Indies now live in the main catalog; old links open it with the Indie filter on.
-  redirects: { '/indies': '/?indie' },
+  redirects: { '/indies': '/all?indie' },
 });

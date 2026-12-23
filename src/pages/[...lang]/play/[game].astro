@@ -40,7 +40,7 @@ const next = [...new Set([
 ])];
 const first = inLang(next[0], game.lang);
 ---
-<Shell title={feature?.[pt ? 'pt' : 'en'] ?? t.seoPlay(game.title)} description={feature ? game.description : t.seoPlayDesc(game.title, game.description, game.mobile)} image={game.cover.src}>
+<Shell dim title={feature?.[pt ? 'pt' : 'en'] ?? t.seoPlay(game.title)} description={feature ? game.description : t.seoPlayDesc(game.title, game.description, game.mobile)} image={game.cover.src}>
   <div class="wrap room" data-game-slug={game.slug} data-daily={game.daily || undefined}>
     <article>
       <div class="stage">
