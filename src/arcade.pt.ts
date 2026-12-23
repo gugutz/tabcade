@@ -301,6 +301,10 @@ export const arcadePt: Record<string, { title?: string; description: string; con
     description: 'Um cometa está se partindo a caminho do Sol, e a corrida passa por dentro dele. A luz queima e a sombra dos fragmentos protege: voe de sombra em sombra, atire no que estiver no caminho e chegue antes de três rivais. A pista muda todo dia.',
     controls: 'Voe com o mouse ou WASD. Atire com Espaço ou o botão esquerdo e trave a mira com E ou o direito. Shift acelera, Q freia, F gira e desvia tiros. Esc pausa e abre a opção de gráficos. Também funciona com gamepad. No celular, arraste para voar: a nave atira sozinha. Textos do jogo em inglês.',
   },
+  'small-craft-warning': {
+    description: 'O porto fechou, então a corrida vai começar. Pilote um jet ski ou uma lancha sobre ondas que se movem de verdade em três percursos: um recife de coral, um cânion cheio de corredeiras e uma tempestade ao pôr do sol. Salte as cristas, pouse bem para recarregar o impulso, arrisque os atalhos e chegue ao pódio contra cinco rivais.',
+    controls: 'A aceleração é automática. Vire com A/D ou as setas, use Espaço para o impulso e X para frear. No ar, incline com W/S para acompanhar a onda e pousar bem. R recomeça, Esc pausa e abre a opção de gráficos. Também funciona com gamepad. No celular, arraste para virar e use os botões na tela. Textos do jogo em inglês.',
+  },
   'loose-jewel': {
     description: 'Um relógio parou e você é o rubi solto dentro dele. Salte por sessenta rodas girando para devolver um minuto inteiro ao relógio. O mecanismo muda todo dia e é igual para todo mundo.',
     controls: 'Um botão faz tudo: Espaço, clique ou toque. Aperte quando o rubi cruzar a marca acesa para saltar à próxima roda. Fora dela, o mesmo botão pula o aço azul. Só os saltos perfeitos dão mais corda do que se gasta. Esc pausa e abre a opção de gráficos.',
