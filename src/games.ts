@@ -1,5 +1,6 @@
 import type { ImageMetadata } from 'astro';
 import reviews from '../editorial/reviews.json';
+import indexedIds from '../editorial/indexed.json';
 import { getCollection } from 'astro:content';
 import { GENRES } from './content.config';
 
@@ -10,6 +11,8 @@ const devs = new Map((await getCollection('developers')).map((d) => [d.id, d.dat
 
 // Keep the build independent of the private review cache and of external downloads.
 const artwork = import.meta.glob<ImageMetadata>('./assets/indie/*/*.webp', { eager: true, import: 'default' });
+// Search engines only see indie pages listed in editorial/indexed.json. New games stay out until someone adds them.
+const indexed = new Set(indexedIds);
 const decisions = reviews as Record<string, {decision:string}>;
 export const games = (await getCollection('games'))
   .map(({ id, data }) => {
@@ -18,9 +21,12 @@ export const games = (await getCollection('games'))
     // A pull request that adds games must also add games/<developer>/developer.yaml.
     if (!dev) throw new Error(`games/${devId}/developer.yaml is missing (needed by games/${id}.yaml)`);
     const illustration = data.cover ? undefined : artwork['./assets/indie/' + id + '.webp'];
-    return { ...data, cover: data.cover ?? illustration, illustrated: !!illustration, listed: decisions[id]?.decision !== 'unlist', featured: decisions[id]?.decision === 'feature', id, devId, dev, genreLabel: GENRES[data.genre] };
+    const listed = decisions[id]?.decision !== 'unlist';
+    return { ...data, cover: data.cover ?? illustration, illustrated: !!illustration, listed, indexed: listed && indexed.has(id), featured: decisions[id]?.decision === 'feature', id, devId, dev, genreLabel: GENRES[data.genre] };
   })
   .sort((a, b) => +b.added - +a.added || a.title.localeCompare(b.title));
+
+for (const id of indexed) if (!games.some((g) => g.id === id)) throw new Error(`editorial/indexed.json lists ${id}, but games/${id}.yaml does not exist`);
 
 export const editorialCovers = new Set(['miniotta/echo','makes/lava-puzzle','tommygamedev/laser-grid','holotapcards/crown-daily','muliache/pastel-drive']);
 export const listedGames = games.filter(g => g.listed);

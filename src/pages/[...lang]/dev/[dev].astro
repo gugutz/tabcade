@@ -10,7 +10,7 @@ const t = strings(Astro.currentLocale);
 const { dev } = Astro.props as { dev: (typeof developers)[number] };
 const list = games.filter((g) => g.devId === dev.id);
 ---
-<Base noindex={!list.length} title={dev.name} description={t.devDescription(dev.name)}>
+<Base noindex title={dev.name} description={t.devDescription(dev.name)}>
   <p><a href={localize('/', lang(Astro.currentLocale))}>{t.catalog}</a></p>
   <h1>{dev.name}</h1>
   {(dev.url || dev.links) && (

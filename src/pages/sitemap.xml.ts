@@ -1,12 +1,12 @@
 import type { APIRoute } from 'astro';
 import { arcadeGames } from '../arcade';
-import { developers, listedGames as games } from '../games';
+import { games } from '../games';
 import { localize } from '../i18n';
 
-const pages = ['/', '/about', ...arcadeGames.map((g) => g.path), ...games.map((g) => `/games/${g.id}`), ...developers.filter(d => games.some(g => g.devId === d.id)).map((d) => `/dev/${d.id}`)];
+const pages = ['/', '/about', ...arcadeGames.map((g) => g.path), ...games.filter((g) => g.indexed).map((g) => `/games/${g.id}`)];
 
 export const GET: APIRoute = ({ site }) => {
-  // Every page in English and under /pt, each listing both versions as hreflang alternates.
+  // Every indexable page in English and under /pt, each listing both versions as hreflang alternates.
   const urls = pages
     .map((p) => {
       const en = new URL(p, site), pt = new URL(localize(p, 'pt-BR'), site);

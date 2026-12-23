@@ -103,6 +103,8 @@ The Show HN job screens page metadata for free browser access and gameplay. A ma
 
 Approving a queued game creates its manifest. Rejecting a queued game removes it from the queue. Flagging an existing game excludes it from the spotlight and keeps its existing listing. “Ocultar do catálogo” removes a listing from discovery and the sitemap at build time. Existing bookmarks and direct URLs are preserved, with an archive notice and noindex on the listing. Approve again to restore it. Decisions live in `editorial/reviews.json`. No dashboard action pushes changes or contacts a developer.
 
+Search engines only see the indie pages listed in `editorial/indexed.json`. The others, including every new game from the scanner, stay in the catalog with noindex and out of the sitemap. Add an ID there once its page has original content. Developer pages are never indexed.
+
 ### Library sync
 
 Run `npm test` for the state and SQLite migration tests. For the optional browser suite, use a disposable local D1 as above and run `node scripts/check-library.cjs` in a second terminal with Playwright available to Node. Set `CHROME_PATH` to use an installed Chrome executable or `TABCADE_PORT` for a different local port. The script creates synthetic libraries on loopback.

@@ -26,6 +26,7 @@ try {
     'src',
     'public',
     'editorial/reviews.json',
+    'editorial/indexed.json',
     'package.json',
     'astro.config.mjs',
     'tsconfig.json'

@@ -29,7 +29,7 @@ const facts = [
   [t.fAdded, g.added.toISOString().slice(0, 10)],
 ].filter(([, v]) => v);
 ---
-<Base noindex={!g.listed} title={feature?.[l === 'en' ? 'en' : 'pt'] ?? t.seoIndie(g.title, g.dev.name.startsWith('Unknown') ? undefined : g.dev.name)} description={g.listed && !feature ? t.seoIndieDesc(g.title, description) : description} image={g.cover?.src}>
+<Base noindex={!g.indexed} title={feature?.[l === 'en' ? 'en' : 'pt'] ?? t.seoIndie(g.title, g.dev.name.startsWith('Unknown') ? undefined : g.dev.name)} description={g.listed && !feature ? t.seoIndieDesc(g.title, description) : description} image={g.cover?.src}>
   <p><a href={localize('/?indie', l)}>{t.allIndies}</a></p>
   <article class="game">
     <div>
