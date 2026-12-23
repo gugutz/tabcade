@@ -2,7 +2,7 @@
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
-const game = 'prototypes/small-craft-warning', out = 'public/arcade/small-craft-warning';
+const game = 'originals/small-craft-warning', out = 'public/arcade/small-craft-warning';
 const npm = (...args) => execFileSync('npm', ['--prefix', game, ...args], { stdio: 'inherit' });
 if (!existsSync(game + '/node_modules')) npm('ci', '--include=dev');
 npm('run', 'build');

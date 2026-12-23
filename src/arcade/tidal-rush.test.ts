@@ -7,8 +7,8 @@ import {
   dayKey,
   dailyStage,
   encode
-} from '../../prototypes/tidal-rush/tracks.js'
-import { newRace, step } from '../../prototypes/tidal-rush/race.js'
+} from '../../originals/tidal-rush/tracks.js'
+import { newRace, step } from '../../originals/tidal-rush/race.js'
 
 const day = dayKey()
 const origin = 'https://localhost'

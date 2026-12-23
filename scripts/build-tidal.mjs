@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 
 const outDir = resolve('public/arcade/tidal-rush');
 await build({
-  root: resolve('prototypes/tidal-rush'),
+  root: resolve('originals/tidal-rush'),
   base: '/arcade/tidal-rush/',
   build: { outDir, emptyOutDir: true },
 });

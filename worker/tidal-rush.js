@@ -1,5 +1,5 @@
-import { newRace, step } from '../prototypes/tidal-rush/race.js'
-import { dailyStage, dayKey, decode } from '../prototypes/tidal-rush/tracks.js'
+import { newRace, step } from '../originals/tidal-rush/race.js'
+import { dailyStage, dayKey, decode } from '../originals/tidal-rush/tracks.js'
 
 const json = (body, status = 200) =>
   Response.json(body, {

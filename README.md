@@ -60,7 +60,7 @@ The site is built with [Astro](https://astro.build) and runs on Cloudflare Worke
 | `games/` | Community catalog, one folder per developer |
 | `src/` | Pages, components and the arcade catalog |
 | `public/arcade/` | Games served directly by the site |
-| `prototypes/` | Source of the 3D games, bundled during the build |
+| `originals/` | Source of the 3D games, bundled during the build |
 | `worker/`, `migrations/` | API and database |
 
 ## Credits

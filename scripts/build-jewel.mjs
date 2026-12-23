@@ -2,7 +2,7 @@
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
-const game = 'prototypes/loose-jewel', out = 'public/arcade/loose-jewel';
+const game = 'originals/loose-jewel', out = 'public/arcade/loose-jewel';
 const npm = (...args) => execFileSync('npm', ['--prefix', game, ...args], { stdio: 'inherit' });
 if (!existsSync(game + '/node_modules')) npm('ci', '--include=dev');
 npm('run', 'build');
