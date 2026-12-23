@@ -1,5 +1,5 @@
 ---
-import Base from '../../layouts/Base.astro';
+import Shell from '../../layouts/Shell.astro';
 import { SITE_NAME } from '../../games';
 import { langParams, strings } from '../../i18n';
 
@@ -14,7 +14,8 @@ const request = 'https://github.com/gugutz/tabcade/issues/new?' + new URLSearchP
 });
 const pt = Astro.currentLocale === 'pt-BR';
 ---
-<Base title={t.aboutTitle} description={t.aboutDescription(SITE_NAME)}>
+<Shell title={t.aboutTitle} description={t.aboutDescription(SITE_NAME)}>
+  <article class="wrap">
   <h1>{t.aboutTitle}</h1>
 {pt ? (<>
   <p>O {SITE_NAME} é um fliperama no navegador e um lugar pra descobrir jogos indie de estúdios pequenos e devs solo.</p>
@@ -38,7 +39,7 @@ const pt = Astro.currentLocale === 'pt-BR';
   <p>O Tidal Rush salva o progresso no navegador. Se você enviar uma corrida ao ranking diário, o servidor recebe os comandos e um identificador aleatório do navegador para validar o tempo. A tabela pública mostra um apelido diário e o melhor tempo. Guardamos o identificador derivado do dia e o tempo até a próxima inscrição em um dia posterior. Os comandos não ficam salvos.</p>
   <p>O Grab That Coin conta quantas vezes um desafio é aberto, as primeiras tacadas, os primeiros erros, novas tentativas, vitórias e toques no botão de desafio. Esses totais diários não usam cookies de análise nem identificam jogadores. A mesa do desafio e a tacada vencedora vão dentro do próprio link. A galeria guarda até seis criações recentes neste navegador. Se você escolher “Enviar para avaliação”, o Tabcade recebe e guarda a mesa e a tacada vencedora. As selecionadas ficam disponíveis para todos, sem nome de autor.</p>
   <p>Para limitar excesso de requisições, a Cloudflare usa o IP da conexão em contadores temporários separados das métricas de jogo. O histórico dos últimos cinco jogos abertos no fliperama fica neste navegador. Você pode limpá-lo na página inicial.</p>
-  <p>A “Minha biblioteca” usa o armazenamento local. Quando você salva um jogo, o navegador cria um link aleatório da biblioteca. O servidor guarda um hash da chave do link e os IDs dos jogos salvos, pra sua lista abrir em outro aparelho. Quem tiver o link vê e altera essa biblioteca.</p>
+  <p>A lista “Meus jogos” usa o armazenamento local. Quando você salva um jogo, o navegador cria um link aleatório da biblioteca. O servidor guarda um hash da chave do link e os IDs dos jogos salvos, pra sua lista abrir em outro aparelho. Quem tiver o link vê e altera essa biblioteca.</p>
 </>) : (<>
   <p>{SITE_NAME} is a browser arcade and a discovery hub for indie games shared by small studios and solo developers.</p>
 
@@ -61,6 +62,14 @@ const pt = Astro.currentLocale === 'pt-BR';
   <p>Tidal Rush saves progress in your browser. If you submit a daily race, the server receives your inputs and a random browser ID to verify the time. The public leaderboard shows a daily alias and best time. We keep the daily identifier and time until the first submission on a later day. We do not store replay inputs.</p>
   <p>Grab That Coin counts challenge opens, first shots, first misses, retries, wins and taps on the challenge button. These daily totals use no analytics cookies or player IDs. The challenge layout and winning shot travel in the shared link. The gallery stores up to six recent creations in this browser. If you choose “Send for review”, Tabcade receives and saves the layout and winning shot. Selected tables are public without author names.</p>
   <p>To limit excessive requests, Cloudflare uses the connection IP in temporary counters separate from gameplay metrics. Your last five arcade launches stay in this browser. You can clear this history on the home page.</p>
-  <p>“My library” uses local storage. When you save a game, your browser creates a random library link. The server stores a hash of the link’s key and the saved game IDs so your list can open on another device. Anyone with the link can see and change that library.</p>
+  <p>“My games” uses local storage. When you save a game, your browser creates a random library link. The server stores a hash of the link’s key and the saved game IDs so your list can open on another device. Anyone with the link can see and change that library.</p>
 </>)}
-</Base>
+  </article>
+</Shell>
+
+<style>
+  article { max-width: 46rem; margin-top: clamp(28px, 4vw, 48px); }
+  h1 { font-size: clamp(2rem, 4vw, 3rem); }
+  h2 { font-size: 1.5rem; margin-top: 40px; scroll-margin-top: 16px; }
+  p { margin-top: 14px; }
+</style>

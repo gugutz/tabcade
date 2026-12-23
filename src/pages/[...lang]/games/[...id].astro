@@ -1,9 +1,11 @@
 ---
 import { features } from '../../../editorial';
-import { arcadeGames, inLang } from '../../../arcade';
+import { arcadeGames } from '../../../arcade';
 import Cover from '../../../components/Cover.astro';
-import Base from '../../../layouts/Base.astro';
-import { games, isAi, sourceLabel, type Game } from '../../../games';
+import Icon from '../../../components/Icon.astro';
+import Tile from '../../../components/Tile.astro';
+import Shell from '../../../layouts/Shell.astro';
+import { games, listedGames, isAi, sourceLabel, type Game } from '../../../games';
 import { genreLabel, langParams, localize, lang, strings } from '../../../i18n';
 
 // URL is /games/<developer>/<game>, same as the manifest path.
@@ -14,73 +16,107 @@ const t = strings(Astro.currentLocale);
 const l = lang(Astro.currentLocale);
 const description = l === 'pt-BR' && g.descriptionPt || g.description;
 const feature = g.listed ? features[g.id] : undefined;
-const next = arcadeGames.find(game => game.slug === feature?.next);
-const yesNo = (v: boolean | 'unknown') => (v === 'unknown' ? t.notChecked : v ? t.yes : t.no);
-const aiText = g.ai === undefined ? t.notStated : g.ai === false ? t.no : g.ai === true ? t.yes : `${t.yes}: ${g.ai.join(', ')}`;
+const pt = l === 'pt-BR';
+const known = !g.dev.name.startsWith('Unknown');
+// Only what we know. A table of "not stated" helps nobody.
 const facts = [
-  [t.fGenre, genreLabel(g.genre, l)],
-  [t.fStage, g.stage],
-  [t.fTouch, yesNo(g.mobile ?? 'unknown')],
-  [t.fMulti, !g.multiplayer ? t.notStated : { none: t.no, local: t.local, online: t.online }[g.multiplayer]],
-  [t.fMadeAi, aiText],
-  [t.fAds, yesNo(g.ads)],
-  [t.fPurchases, yesNo(g.purchases)],
-  [t.fNeeds, g.needs === undefined ? t.notStated : g.needs || t.nothingNeeded],
-  [t.fAdded, g.added.toISOString().slice(0, 10)],
-].filter(([, v]) => v);
+  genreLabel(g.genre, l),
+  g.mobile === true && t.fMobile,
+  g.multiplayer === 'online' && (pt ? 'Multiplayer online' : 'Online multiplayer'),
+  g.multiplayer === 'local' && (pt ? 'Para jogar junto na mesma tela' : 'Same-screen multiplayer'),
+  g.ads === false && t.fNoAds,
+  g.ads === true && (pt ? 'Tem anúncios no jogo' : 'Has in-game ads'),
+  g.purchases === true && (pt ? 'Tem compras no jogo' : 'Has in-game purchases'),
+  g.needs && (pt ? 'Precisa de: ' : 'You need: ') + g.needs,
+  g.stage && (pt ? 'Fase: ' : 'Stage: ') + g.stage,
+  isAi(g) && t.fMadeAi + (Array.isArray(g.ai) ? `: ${g.ai.join(', ')}` : ''),
+].filter(Boolean);
+// Games that play here first: the editor's pick, the same genre, then our own.
+const phone = arcadeGames.filter((x) => !g.mobile || x.mobile);
+const similar = [...new Set([...phone.filter((x) => x.slug === feature?.next), ...phone.filter((x) => x.genre === g.genre), ...phone.filter((x) => x.provider === 'Tabcade')])].slice(0, 6);
+// Start after this game, so every indie gets links from its neighbours.
+const at = listedGames.findIndex((x) => x.id === g.id);
+const peers = [...listedGames.slice(at + 1), ...listedGames.slice(0, Math.max(at, 0))];
+const indies = [...new Set([...peers.filter((x) => x.genre === g.genre), ...peers])].slice(0, 6);
 ---
-<Base noindex={!g.indexed} title={feature?.[l === 'en' ? 'en' : 'pt'] ?? t.seoIndie(g.title, g.dev.name.startsWith('Unknown') ? undefined : g.dev.name)} description={g.listed && !feature ? t.seoIndieDesc(g.title, description) : description} image={g.cover?.src}>
-  <p><a href={localize('/all?indie', l)}>{t.allIndies}</a></p>
-  <article class="game">
-    <div>
-      <Cover game={g} width={960} alt="" />
-      {g.illustrated && <small class="muted">
-        <a href={localize('/about', l) + '#artwork'}>{l === 'en' ? 'Tabcade illustration · Twemoji credits' : 'Ilustração do Tabcade · Créditos do Twemoji'}</a>
-      </small>}
-      {g.cover && g.coverCredit && <small class="muted">
-        {l === 'en' ? 'Cover by ' : 'Capa de '}
-        <a href={g.coverSource} rel="noopener">{g.coverCredit}</a>
-        {g.coverNotice && <> · <a href={g.coverNotice}>{l === 'en' ? 'License' : 'Licença'}</a></>}
-      </small>}
+<Shell noindex={!g.indexed} title={feature?.[l === 'en' ? 'en' : 'pt'] ?? t.seoIndie(g.title, g.dev.name.startsWith('Unknown') ? undefined : g.dev.name)} description={g.listed && !feature ? t.seoIndieDesc(g.title, description) : description} image={g.cover?.src}>
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <Cover game={g} width={960} alt="" />
+        {g.illustrated && <small class="muted">
+          <a href={localize('/about', l) + '#artwork'}>{l === 'en' ? 'Tabcade illustration · Twemoji credits' : 'Ilustração do Tabcade · Créditos do Twemoji'}</a>
+        </small>}
+        {g.cover && g.coverCredit && <small class="muted">
+          {l === 'en' ? 'Cover by ' : 'Capa de '}
+          <a href={g.coverSource} rel="noopener">{g.coverCredit}</a>
+          {g.coverNotice && <> · <a href={g.coverNotice}>{l === 'en' ? 'License' : 'Licença'}</a></>}
+        </small>}
+        </div>
+      <div>
+        <h1>{g.title}</h1>
+        <p>{t.by('')}<a href={localize(`/dev/${g.devId}`, l)}>{g.dev.name}</a></p>
+        {!g.listed && <p class="pitch"><b>{pt ? 'Ficha arquivada. Este link saiu do catálogo de jogos.' : 'Archived listing. This link is no longer in the game catalog.'}</b></p>}
+        <p class="pitch">{description}</p>
+        <div class="go">
+          {g.listed
+            ? <a class="btn" href={g.play_url} target="_blank" rel="noopener" data-leave><Icon name="play" />{t.playDevSite}</a>
+            : <a class="btn" href={localize('/all?indie', l)}>{pt ? 'Conhecer outros jogos' : 'Discover other games'}</a>}
+          <button class="btn quiet" type="button" data-icon data-save={g.id} aria-pressed="false"><Icon name="save" /><span class="off">{pt ? 'Salvar' : 'Save'}</span><span class="on">{pt ? 'Salvo' : 'Saved'}</span></button>
+        </div>
+        <ul class="chips">{facts.map((f) => <li>{f}</li>)}</ul>
+      </div>
     </div>
-    <div>
-      <h1>{g.title}</h1>
-      <p class="credit">{t.by('')}<a href={localize(`/dev/${g.devId}`, l)}>{g.dev.name}</a></p>
-      {!g.listed && <p>{l === 'en' ? 'Archived listing. This link is no longer in the game catalog.' : 'Ficha arquivada. Este link saiu do catálogo de jogos.'}</p>}
-      <p>{description}</p>
-      <p class="actions">
-        {g.listed
-          ? <a class="btn" href={g.play_url} target="_blank" rel="noopener">{t.playDevSite}</a>
-          : <a class="btn" href={localize('/all?indie', l)}>{l === 'en' ? 'Discover other games' : 'Conhecer outros jogos'}</a>}
-        <button class="btn ghost" type="button" data-save={g.id} aria-pressed="false">{t.save}</button>
-      </p>
-      {next && <p>{l === 'en' ? 'Also on Tabcade' : 'Jogue também no Tabcade'} · <a href={localize(next.path, l)}>{inLang(next, l).title}</a></p>}
-      <ul class="links">
-        <li><a href={localize('/about', l) + '#artwork'}>{l === 'en' ? 'Request a cover change or removal' : 'Solicitar troca ou remoção da capa'}</a></li>
-        {g.page_url && <li><a href={g.page_url} rel="noopener">{t.gamePage}</a></li>}
-        {g.source_url && <li><a href={g.source_url} rel="noopener">{t.originalPost(sourceLabel(g.source_url))}</a></li>}
-        {g.source_code && <li><a href={g.source_code} rel="noopener">{t.sourceCodeLink}</a></li>}
-        {g.dev.url && <li><a href={g.dev.url} rel="noopener">{t.devSite(g.dev.name)}</a></li>}
-        <li><a href={'https://github.com/gugutz/tabcade/issues/new?' + new URLSearchParams({ title: g.id + ' · ' + (l === 'en' ? 'Game report' : 'Problema no jogo'), body: l === 'en' ? 'What happened? Include the device and browser.' : 'O que aconteceu? Inclua o aparelho e o navegador.' })} target="_blank" rel="noopener">{l === 'en' ? 'Report a problem ↗' : 'Reportar problema ↗'}</a></li>
-      </ul>
-      <dl>{facts.map(([k, v]) => <><dt>{k}</dt><dd>{v}</dd></>)}</dl>
-      {g.tags.length > 0 && <ul class="chips">{g.tags.map((t) => <li>{t}</li>)}</ul>}
-      <p class="muted small">{t.somethingWrong} <a href={`https://github.com/gugutz/tabcade/edit/main/games/${g.id}.yaml`}>{t.editManifest}</a> (<code>games/{g.id}.yaml</code>).</p>
-    </div>
-  </article>
+  </section>
+  <section class="wrap">
+    <div class="head"><h2 data-back={pt ? 'De volta? Continue por aqui' : 'Back? Keep playing here'}>{similar.some((x) => x.genre === g.genre) ? (pt ? 'Parecidos, e abrem aqui mesmo' : 'Similar games that open right here') : (pt ? 'Para jogar aqui mesmo' : 'Play these right here')}</h2></div>
+    <ul class="tiles row">{similar.map((game) => <Tile {game} />)}</ul>
+  </section>
+  <section class="wrap">
+    <div class="head"><h2>{pt ? 'Mais achados indie' : 'More indie finds'}</h2><a href={localize('/all?indie', l)}>{pt ? 'Ver todos os indies' : 'See all indies'}</a></div>
+    <ul class="tiles row">{indies.map((game) => <Tile {game} />)}</ul>
+  </section>
+  <section class="wrap about">
+    <h2>{pt ? 'Sobre esta ficha' : 'About this listing'}</h2>
+    {g.tags.length > 0 && <ul class="chips">{g.tags.map((tag) => <li>{tag}</li>)}</ul>}
+    <ul class="links">
+      <li><a href={localize('/about', l) + '#artwork'}>{l === 'en' ? 'Request a cover change or removal' : 'Solicitar troca ou remoção da capa'}</a></li>
+      {g.page_url && <li><a href={g.page_url} rel="noopener">{t.gamePage}</a></li>}
+      {g.source_url && <li><a href={g.source_url} rel="noopener">{t.originalPost(sourceLabel(g.source_url))}</a></li>}
+      {g.source_code && <li><a href={g.source_code} rel="noopener">{t.sourceCodeLink}</a></li>}
+      {g.dev.url && <li><a href={g.dev.url} rel="noopener">{t.devSite(g.dev.name)}</a></li>}
+      <li><a href={'https://github.com/gugutz/tabcade/issues/new?' + new URLSearchParams({ title: g.id + ' · ' + (l === 'en' ? 'Game report' : 'Problema no jogo'), body: l === 'en' ? 'What happened? Include the device and browser.' : 'O que aconteceu? Inclua o aparelho e o navegador.' })} target="_blank" rel="noopener">{l === 'en' ? 'Report a problem ↗' : 'Reportar problema ↗'}</a></li>
+    </ul>
+    <p class="muted">{t.fAdded} {g.added.toISOString().slice(0, 10)}. {t.somethingWrong} <a href={`https://github.com/gugutz/tabcade/edit/main/games/${g.id}.yaml`}>{t.editManifest}</a> (<code>games/{g.id}.yaml</code>).</p>
+  </section>
+</Shell>
 
-</Base>
+<script>
+  // The game opens in a new tab. When the player returns, greet them with games that play here.
+  const link = document.querySelector<HTMLElement>('[data-leave]'), title = document.querySelector<HTMLElement>('[data-back]')!;
+  let left = false;
+  link?.addEventListener('click', () => { left = true; });
+  document.addEventListener('visibilitychange', () => {
+    if (!left || document.hidden) return;
+    left = false;
+    title.textContent = title.dataset.back!;
+    title.scrollIntoView({ block: 'center' });
+  });
+</script>
 
 <style>
-  .game { display: grid; gap: 24px; grid-template-columns: minmax(0, 1fr); }
-  @media (min-width: 760px) { .game { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); } }
-  .game h1 { margin-top: 0; }
-  .credit { font-size: 1.125rem; margin-top: -4px; }
-  .game :global(.cart .name) { font-size: clamp(2rem, 5vw, 3rem); }
-  .actions { display: flex; flex-wrap: wrap; gap: 8px; }
-  .links { padding-left: 18px; }
-  dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; }
-  dt { color: var(--muted); }
-  dd { margin: 0; }
-  .small { font-size: .875rem; margin-top: 24px; }
+  .hero { background: var(--field); color: var(--field-text); margin: 0; padding: clamp(24px, 3vw, 44px) 0; --focus: currentColor; }
+  .hero > .wrap { display: grid; grid-template-columns: 1.25fr 1fr; gap: clamp(24px, 4vw, 56px); align-items: center; }
+  .hero :global(.thumb) { width: 100%; height: auto; aspect-ratio: 16/9; object-fit: cover; border-radius: 12px; box-shadow: 0 0 0 9px var(--frame); }
+  .hero :global(.cart .name) { font-size: clamp(2rem, 5vw, 3rem); }
+  .hero small { display: block; margin-top: 18px; color: inherit; }
+  h1 { font-size: clamp(2.2rem, 5vw, 4rem); letter-spacing: -.045em; overflow-wrap: anywhere; margin-bottom: 8px; }
+  .pitch { margin-top: 16px; font-size: 1.15rem; max-width: 46ch; }
+  .go { display: flex; flex-wrap: wrap; gap: 12px; margin: 22px 0 24px; }
+  [aria-pressed=true] > .off, [aria-pressed=false] > .on { display: none; }
+  .about { display: grid; gap: 16px; }
+  .about h2 { font-size: 1.5rem; }
+  .links { display: flex; flex-wrap: wrap; gap: 6px 22px; }
+  code { overflow-wrap: anywhere; }
+  @media (max-width: 760px) { .hero > .wrap { grid-template-columns: minmax(0, 1fr); } .hero :global(.thumb) { box-shadow: 0 0 0 6px var(--frame); } }
 </style>

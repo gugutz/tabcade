@@ -4,7 +4,7 @@ import { PAINTS } from '../progress';
 const pt = Astro.currentLocale === 'pt-BR';
 const names = pt ? ['amarelo', 'menta', 'rosa', 'céu'] : ['yellow', 'mint', 'pink', 'sky'];
 ---
-<div class="card" data-card>
+<div class="week" data-card>
   <h2>{pt ? 'Cartela da semana' : 'This week’s card'}</h2>
   <ol></ol>
   <p data-say></p>
@@ -15,25 +15,25 @@ const names = pt ? ['amarelo', 'menta', 'rosa', 'céu'] : ['yellow', 'mint', 'pi
   <p class="rule">{pt ? 'Uma folga por semana não quebra a sequência.' : 'One day off a week keeps your run going.'}</p>
 </div>
 <style is:global>
-  .card { background: var(--sheet); color: var(--text); border-radius: 6px 6px 26px 26px; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
-  .card h2 { font-size: 1.5rem; }
-  .card ol { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px 6px; padding: 14px 0; margin: 0; list-style: none; border-block: 2px dashed var(--line); }
-  .card li { display: grid; justify-items: center; gap: 3px; }
-  .card li span { display: grid; place-items: center; width: 46px; aspect-ratio: 1; border-radius: 50%; background: var(--soft); font-size: 1.25rem; }
-  .card li.now span { background: none; box-shadow: inset 0 0 0 3px var(--alert); }
-  .card li.now small { font-weight: 700; color: var(--alert); }
-  .card li.got span { background: var(--cab); color: var(--ink); box-shadow: inset 0 0 0 4px var(--ink), inset 0 0 0 6px #fff8; }
-  .card li small { white-space: nowrap; font-size: .85rem; line-height: 1.2; }
-  .card p { line-height: 1.35; }
-  .card [data-say] { font-weight: 700; }
-  .card .paint > div { display: flex; gap: 12px; margin-top: 9px; }
-  .card .paint button { width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--c); }
-  .card .paint button[aria-pressed=true] { box-shadow: 0 0 0 3px var(--sheet), 0 0 0 6px var(--text); }
-  .card .paint button:disabled { opacity: .38; cursor: not-allowed; }
+  .week { background: var(--sheet); color: var(--text); border-radius: 6px 6px 26px 26px; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+  .week h2 { font-size: 1.5rem; }
+  .week ol { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px 6px; padding: 14px 0; margin: 0; list-style: none; border-block: 2px dashed var(--line); }
+  .week li { display: grid; justify-items: center; gap: 3px; }
+  .week li span { display: grid; place-items: center; width: 46px; aspect-ratio: 1; border-radius: 50%; background: var(--soft); font-size: 1.25rem; }
+  .week li.now span { background: none; box-shadow: inset 0 0 0 3px var(--alert); }
+  .week li.now small { font-weight: 700; color: var(--alert); }
+  .week li.got span { background: var(--cab); color: var(--ink); box-shadow: inset 0 0 0 4px var(--ink), inset 0 0 0 6px #fff8; }
+  .week li small { white-space: nowrap; font-size: .85rem; line-height: 1.2; }
+  .week p { line-height: 1.35; }
+  .week [data-say] { font-weight: 700; }
+  .week .paint > div { display: flex; gap: 12px; margin-top: 9px; }
+  .week .paint button { width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--c); }
+  .week .paint button[aria-pressed=true] { box-shadow: 0 0 0 3px var(--sheet), 0 0 0 6px var(--text); }
+  .week .paint button:disabled { opacity: .38; cursor: not-allowed; }
   @media (max-width: 1080px) {
-    .card ol { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; }
-    .card li span { width: min(46px, 100%); font-size: 1rem; }
-    .card li small { font-size: .78rem; }
+    .week ol { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; }
+    .week li span { width: min(46px, 100%); font-size: 1rem; }
+    .week li small { font-size: .78rem; }
   }
-  .card .rule { color: var(--muted); font-size: .92rem; }
+  .week .rule { color: var(--muted); font-size: .92rem; }
 </style>

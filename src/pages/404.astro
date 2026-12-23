@@ -1,10 +1,17 @@
 ---
-import Base from '../layouts/Base.astro';
+import Shell from '../layouts/Shell.astro';
+import Wanted from '../components/Wanted.astro';
 import { strings } from '../i18n';
 
 const t = strings(Astro.currentLocale);
 ---
-<Base noindex title={t.notFound}>
-  <h1>{t.notFoundH1}</h1>
-  <p set:html={t.notFoundText} />
-</Base>
+<Shell noindex title={t.notFound}>
+  <section class="wrap">
+    <h1>{t.notFoundH1}</h1>
+    <p set:html={t.notFoundText} />
+  </section>
+  <Wanted />
+</Shell>
+<style>
+  h1 { font-size: clamp(2rem, 4vw, 3rem); margin-bottom: 14px; }
+</style>

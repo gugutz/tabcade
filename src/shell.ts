@@ -1,5 +1,6 @@
 // Header search, the weekly card and paint. Saved games live in library/client.ts, recent ones in recent.ts.
 import { addDays, dailyProgress, dayKey, PAINTS, streak, week } from './progress';
+import { recentGames } from './recent';
 
 const pt = document.documentElement.lang === 'pt-BR';
 export const L = (br: string, en: string) => (pt ? br : en);
@@ -30,6 +31,13 @@ export function tile(g: Hit) {
     li.querySelector('.pic')!.append(flag);
   }
   return li;
+}
+
+export async function fillRecent(row: HTMLElement) {
+  const slugs = recentGames(), all = slugs.length ? await catalog().catch(() => []) : [];
+  const games = slugs.flatMap((slug) => all.find((g) => g.href.endsWith('/play/' + slug)) ?? []);
+  row.querySelector('ul')!.replaceChildren(...games.map(tile));
+  row.hidden = !games.length;
 }
 
 // Weekly card

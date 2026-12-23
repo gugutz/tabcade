@@ -1,6 +1,7 @@
 ---
 import LibraryStatus from '../../components/LibraryStatus.astro';
-import Base from '../../layouts/Base.astro';
+import Shell from '../../layouts/Shell.astro';
+import TokenCard from '../../components/TokenCard.astro';
 import type { ImageMetadata } from 'astro';
 import { getImage } from 'astro:assets';
 import EditorialCover from '../../components/EditorialCover.astro';
@@ -27,9 +28,11 @@ const entries = await Promise.all([
   ])
 ]);
 ---
-<Base title={t.libTitle} description={t.libDescription}>
+<Shell title={t.libTitle} description={t.libDescription}>
+  <div class="wrap mine">
+  <div>
   <div id="library-page">
-    <div class="title"><h1>{t.libTitle}</h1><LibraryStatus/></div>
+    <div class="title"><h1>{pt ? 'Meus jogos' : 'My games'}</h1><LibraryStatus/></div>
     <section class="panel" id="incoming" hidden aria-labelledby="incoming-title">
       <h2 id="incoming-title">{pt ? 'Outra biblioteca' : 'Another library'}</h2>
       <p id="comparison" aria-live="polite"></p>
@@ -73,7 +76,11 @@ const entries = await Promise.all([
     <p id="unlisted" class="muted" hidden></p>
   </div>
   <p id="empty" class="muted" set:html={t.libEmpty} />
-  <ul class="grid" id="list" hidden></ul>
+  <ul class="tiles" id="list" hidden></ul>
+  <section data-recent hidden><h2>{pt ? 'Jogados há pouco' : 'Played recently'}</h2><ul class="tiles"></ul></section>
+  </div>
+  <TokenCard />
+  </div>
   <script is:inline type="application/json" id="library-index" set:html={JSON.stringify(entries).replaceAll('<', '\\u003c')}></script>
   {Array.from(editorialCovers).map(id => <template id={'cover-' + id}><EditorialCover {id}/></template>)}
   <template id="favorite">
@@ -85,13 +92,24 @@ const entries = await Promise.all([
       </div>
     </li>
   </template>
-</Base>
+</Shell>
+
+<script>
+  import { fillRecent } from '../../shell';
+  const recent = document.querySelector<HTMLElement>('[data-recent]')!;
+  fillRecent(recent);
+  addEventListener('pageshow', (e) => { if (e.persisted) fillRecent(recent); });
+</script>
 
 <style>
+  .mine { display:grid; grid-template-columns:minmax(0,1fr) 320px; gap:40px; align-items:start; margin-top:28px; }
+  h1 { font-size:clamp(2rem,4vw,3rem); }
+  [data-recent] h2 { font-size:1.5rem; margin:44px 0 16px; }
+  @media (max-width:900px) { .mine { grid-template-columns:minmax(0,1fr); } }
   .card { display:flex; flex-direction:column; background:var(--card); border:1px solid var(--line); border-radius:12px; overflow-wrap:anywhere; min-width:0; }
   .game-link { display:grid; gap:6px; align-content:start; flex:1; text-decoration:none; color:inherit; }
   .game-link:hover { color:var(--coin); }
-  .art { display:grid; aspect-ratio:16/9; background:linear-gradient(130deg,var(--raise),#524795); border-radius:11px 11px 0 0; overflow:hidden; place-items:center; font:800 2rem var(--display); }
+  .art { display:grid; aspect-ratio:16/9; background:linear-gradient(130deg,var(--raise),var(--maze)); border-radius:11px 11px 0 0; overflow:hidden; place-items:center; font:800 2rem var(--display); }
   .art :global(.thumb) { border-radius:0; }
   .game-title,.game-genre { padding-inline:10px; }
   .game-title { font:750 1.13rem/1.15 var(--display); }
@@ -100,7 +118,6 @@ const entries = await Promise.all([
   .actions .btn { min-height:44px; padding:6px; flex:1 1 auto; font-size:.94rem; }
   #disconnect-panel { margin-top:10px; }
   .title { display:flex; align-items:center; flex-wrap:wrap; gap:6px 20px; margin:6px 0 10px; }
-  h1 { margin:0; }
   .tools, .row { display:flex; gap:12px; flex-wrap:wrap; }
   .tools { gap:0 18px; margin-bottom:10px; }
   @media(max-width:550px) {
@@ -114,7 +131,7 @@ const entries = await Promise.all([
   .panel h2 { margin:0; font-size:1.25rem; }
   .panel p { margin:0 0 12px; }
   .panel h2 + p { margin-top:10px; }
-  .row input { flex:1 1 260px; min-width:0; font:inherit; padding:9px 12px; border-radius:10px; border:1px solid var(--line); background:var(--bg); color:var(--text); }
+  .row input { flex:1 1 260px; min-width:0; font:inherit; padding:9px 12px; border-radius:10px; border:1px solid var(--line); background:var(--ground); color:var(--text); }
   #others { display:grid; gap:8px; }
   #others :global(button) { overflow-wrap:anywhere; text-align:left; justify-content:flex-start; }
   #recovery-games { overflow-wrap:anywhere; color:var(--muted); }

@@ -1,5 +1,5 @@
 ---
-// The new look. Home, catalog and play pages use it; the other pages still use Base.
+// Every page. dim keeps the lights off on play pages, whatever the theme.
 import '../shell.css';
 import Head, { type Props as HeadProps } from '../components/Head.astro';
 import Icon from '../components/Icon.astro';
@@ -36,23 +36,23 @@ const daily = dailyOrder.map((slug) => { const g = inLang(arcadeGames.find((x) =
           <div class="hits" hidden></div>
         </form>
         <div class="side">
-          <a href={url('/library')}><span class="token" data-streak title={pt ? 'Dias seguidos' : 'Days in a row'}>0</span><span>{pt ? 'Meus jogos' : 'My games'}<span data-lib-count></span></span></a>
+          <a href={url('/library')} aria-current={path === '/library' ? 'page' : undefined}><span class="token" data-streak title={pt ? 'Dias seguidos' : 'Days in a row'}>0</span><span>{pt ? 'Meus jogos' : 'My games'}<span data-lib-count></span></span></a>
           {!dim && <button class="theme" data-theme-switch aria-pressed="false" aria-label={pt ? 'Tema escuro' : 'Dark theme'} title={pt ? 'Tema escuro' : 'Dark theme'}><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor"/></svg></button>}
           <a class="lang" href={localize(path, other)} hreflang={other} lang={other} data-lang-switch={other} aria-label={t.switchLabel}>{t.switchShort}</a>
         </div>
       </div>
     </header>
-    <main data-catalog-ids={[...arcadeGames, ...games].map((g) => g.id).join(' ')}><LibraryStatus /><slot /></main>
+    <main data-catalog-ids={[...arcadeGames, ...games].map((g) => g.id).join(' ')}>{path !== '/library' && <LibraryStatus />}<slot /></main>
     <footer>
       <div class="wrap">
         <span>{pt ? 'Tabcade, fliperama no navegador. Sem cadastro.' : 'Tabcade, an arcade in your browser. No sign-up.'}</span>
-        <a href={url('/about')}>{t.navAbout}</a><a href={url('/about#add')}>{t.footerAdd}</a><a href={url('/about#privacy')}>{t.footerPrivacy}</a>
+        <a href={url('/about')} aria-current={path === '/about' ? 'page' : undefined}>{t.navAbout}</a><a href={url('/about#add')}>{t.footerAdd}</a><a href={url('/about#privacy')}>{t.footerPrivacy}</a>
       </div>
     </footer>
     <nav class="dock" aria-label={pt ? 'Atalhos' : 'Shortcuts'}>
       <a href={url('/')} aria-current={path === '/' ? 'page' : undefined}><Icon name="home" />{pt ? 'Início' : 'Home'}</a>
       <a href={url('/all')} aria-current={path === '/all' ? 'page' : undefined}><Icon name="grid" />{t.allGames}</a>
-      <a href={url('/library')}><Icon name="save" />{pt ? 'Meus jogos' : 'My games'}</a>
+      <a href={url('/library')} aria-current={path === '/library' ? 'page' : undefined}><Icon name="save" />{pt ? 'Meus jogos' : 'My games'}</a>
     </nav>
     <script>
       import '../shell';

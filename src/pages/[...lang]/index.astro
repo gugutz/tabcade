@@ -2,9 +2,11 @@
 import { Image } from 'astro:assets';
 import Shell from '../../layouts/Shell.astro';
 import Tile from '../../components/Tile.astro';
+import Wanted from '../../components/Wanted.astro';
 import TokenCard from '../../components/TokenCard.astro';
 import AdSlot from '../../components/AdSlot.astro';
 import Icon from '../../components/Icon.astro';
+import reviews from '../../../editorial/reviews.json';
 import { arcadeGames, dailyOrder, inLang, triathlon } from '../../arcade';
 import { listedGames } from '../../games';
 import { genreLabel, langParams, lang as toLang, localize, strings } from '../../i18n';
@@ -31,9 +33,10 @@ const first = ['moto-x3m', 'snow-rider-3d', 'worldguessr', 'pool-8-ball-mania', 
   'aod--art-of-defense', 'scoop-empire', 'car-smash-simulator-crash--tune', 'deadly-descent', 'tile-shift', 'basketball-stars', '2048'];
 const bySlug = (slug: string) => { const g = arcadeGames.find((x) => x.slug === slug); if (!g) throw Error('Unknown game ' + slug); return g; };
 const byId = (id: string) => { const g = all.find((x) => x.id === id); if (!g) throw Error('Unknown game ' + id); return g; };
-const indies = ['lucemia51/game-dna', 'makes/lava-puzzle', 'miniotta/echo', 'tommygamedev/laser-grid', 'holotapcards/crown-daily', 'aeskiev/matinee'].map(byId);
-// Most clicked in Search Console, 6-20 December 2026. Small numbers (1 to 4 clicks each): review monthly.
-const wanted = ['muliache/pastel-drive', 'playgama/chess-online-playing', 'playgama/age-of-tanks-warriors-td-war', 'playgama/galaxy-clicker', 'playgama/domino-online-multiplayer', 'playgama/geometry-arrow-2'].map(byId);
+// Picks marked in the review panel (npm run curate) come first, best score first.
+const score = (id: string) => (reviews as Record<string, { score: number }>)[id].score;
+const indies = [...new Set([...listedGames.filter((g) => g.featured && score(g.id) >= 80).sort((a, b) => score(b.id) - score(a.id)),
+  ...['lucemia51/game-dna', 'holotapcards/crown-daily', 'aeskiev/matinee', 'makes/lava-puzzle', 'miniotta/echo', 'tommygamedev/laser-grid'].map(byId)])].slice(0, 6);
 const genres = [...new Set(arcadeGames.map((g) => g.genre))]
   .map((id) => [id, genreLabel(id, lang), all.filter((g) => g.genre === id).length] as const).sort((a, b) => b[2] - a[2]);
 // The catalog descriptions are too long to sit on a picture.
@@ -87,10 +90,7 @@ const shows = ([
     <ul class="tiles row"></ul>
   </section>
 
-  <section class="wrap" data-wanted>
-    <div class="head"><h2>{pt ? 'Mais procurados' : 'Most wanted'}</h2><a href="#jogos">{pt ? `Ver os ${all.length} jogos` : `See all ${all.length} games`}</a></div>
-    <ul class="tiles row">{wanted.map((g) => <Tile game={g} />)}</ul>
-  </section>
+  <Wanted />
 
   <section class="wrap strip"><TokenCard /></section>
 
@@ -125,8 +125,8 @@ const shows = ([
 </Shell>
 
 <script>
-  import { catalog, L, nextDaily, tile } from '../../shell';
-  import { clearRecent, recentGames } from '../../recent';
+  import { catalog, fillRecent, L, nextDaily, tile } from '../../shell';
+  import { clearRecent } from '../../recent';
 
   // On a wide screen a pick loads the real game in the machine. On a phone it is a plain link to the game page.
   const machine = document.querySelector<HTMLElement>('.machine')!;
@@ -193,12 +193,7 @@ const shows = ([
   });
 
   const row = document.querySelector<HTMLElement>('[data-recent]')!;
-  async function showRecent() {
-    const slugs = recentGames(), all = slugs.length ? await catalog().catch(() => []) : [];
-    const games = slugs.flatMap((slug) => all.find((g) => g.href.endsWith('/play/' + slug)) ?? []);
-    row.querySelector('ul')!.replaceChildren(...games.map(tile));
-    row.hidden = !games.length;
-  }
+  const showRecent = () => fillRecent(row);
   showRecent();
   row.querySelector('[data-forget]')!.addEventListener('click', () => { clearRecent(); showRecent(); });
   addEventListener('pageshow', (e) => { if (e.persisted) showRecent(); });
@@ -206,8 +201,8 @@ const shows = ([
 
 <style>
   .stage { background: var(--field); color: var(--field-text); margin: 0; padding: 16px 0 26px; }
-  .stage + section, .stage + [hidden] + section { margin-top: 26px; }
-  .stage ~ [data-wanted] .head { margin-bottom: 14px; }
+  .stage + :global(section), .stage + [hidden] + :global(section) { margin-top: 26px; }
+  .stage ~ :global([data-wanted] .head) { margin-bottom: 14px; }
   h1 { font-size: clamp(1.45rem, 2.3vw, 2rem); letter-spacing: -.035em; margin-bottom: 14px; }
   .floor { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 26px; height: clamp(440px, calc(100vh - 424px), 600px); padding-inline: 10px 0; }
 
@@ -246,7 +241,6 @@ const shows = ([
   .key.red i { color: #fff; }
 
   [data-forget] { margin-left: auto; padding: 4px 0; border: 0; background: none; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
-  .row { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 
   .shows { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
   .shows .show:first-child { grid-column: span 3; }
@@ -261,10 +255,10 @@ const shows = ([
   .show:hover { box-shadow: 0 0 0 5px var(--red); }
 
   .strip { margin-top: 40px; }
-  .strip :global(.card) { display: grid; grid-template: auto 1fr / minmax(0, 1fr) minmax(0, 1.7fr) minmax(0, 1.3fr); gap: 6px 36px; align-items: center; border-radius: 6px 26px 26px 6px; }
-  .strip :global(.card ol) { grid-area: 1 / 2 / 3 / 3; grid-template-columns: repeat(8, minmax(0, 1fr)); padding: 0 28px; border-block: 0; border-inline: 2px dashed var(--line); }
-  .strip :global(.card h2) { grid-area: 1 / 1; } .strip :global(.card .rule) { grid-area: 2 / 1; align-self: start; }
-  .strip :global(.card [data-say]) { grid-area: 1 / 3; } .strip :global(.card .paint) { grid-area: 2 / 3; }
+  .strip :global(.week) { display: grid; grid-template: auto 1fr / minmax(0, 1fr) minmax(0, 1.7fr) minmax(0, 1.3fr); gap: 6px 36px; align-items: center; border-radius: 6px 26px 26px 6px; }
+  .strip :global(.week ol) { grid-area: 1 / 2 / 3 / 3; grid-template-columns: repeat(8, minmax(0, 1fr)); padding: 0 28px; border-block: 0; border-inline: 2px dashed var(--line); }
+  .strip :global(.week h2) { grid-area: 1 / 1; } .strip :global(.week .rule) { grid-area: 2 / 1; align-self: start; }
+  .strip :global(.week [data-say]) { grid-area: 1 / 3; } .strip :global(.week .paint) { grid-area: 2 / 3; }
 
   .genres { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; padding: 0; list-style: none; }
   .genres a { display: block; padding: 9px 15px; border-radius: 20px; background: var(--sheet); font: 700 1rem/1.2 var(--display); text-decoration: none; white-space: nowrap; }
@@ -279,11 +273,10 @@ const shows = ([
     .screen { flex: none; height: 440px; }
     .picks { grid-template: auto / repeat(6, minmax(0, 1fr)); }
     .pick .pic { flex: none; aspect-ratio: 16/10; }
-    .row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .shows { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .shows .show:first-child { grid-column: 1 / -1; }
-    .strip :global(.card) { display: flex; align-items: stretch; }
-    .strip :global(.card ol) { padding: 14px 0; border-inline: 0; border-block: 2px dashed var(--line); }
+    .strip :global(.week) { display: flex; align-items: stretch; }
+    .strip :global(.week ol) { padding: 14px 0; border-inline: 0; border-block: 2px dashed var(--line); }
   }
   @media (max-width: 760px) {
     .stage { padding: 14px 0 20px; }
@@ -291,7 +284,6 @@ const shows = ([
     .machine { display: none; }
     .picks { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 10px; }
     .pick b { font-size: .94rem; }
-    .row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .shows { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
     .shows .show:first-child { grid-column: auto; } .shows .show:first-child b { font-size: 1.35rem; } .show small { display: none; }
     .show { min-height: 190px; }

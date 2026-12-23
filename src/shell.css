@@ -83,21 +83,32 @@ main > section { margin-block: clamp(44px, 6vw, 76px); }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 50px; padding: 10px 24px; border: 0; border-radius: 25px; background: var(--red); color: #fff; font: 800 1.12rem/1.1 var(--display); text-decoration: none; box-shadow: 0 5px 0 var(--red-deep); }
 .btn:hover { filter: brightness(1.08); }
 .btn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--red-deep); }
-.btn.quiet { background: none; color: inherit; box-shadow: inset 0 0 0 2px currentColor; }
-.btn.quiet:active { transform: none; }
+.btn:is(.quiet, .ghost) { background: none; color: inherit; box-shadow: inset 0 0 0 2px currentColor; }
+.btn:is(.quiet, .ghost):active { transform: none; }
 [data-save][aria-pressed=true] svg { fill: currentColor; }
 
 /* Tiles */
+.thumb { display: block; width: 100%; height: auto; aspect-ratio: 16/9; object-fit: cover; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(200px, 44%), 1fr)); gap: 22px 16px; }
+.tiles.row { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+@media (max-width: 1080px) { .tiles.row { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .tiles.row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .tile a { display: block; text-decoration: none; }
 .tile .pic { position: relative; display: block; border-radius: 12px; background: var(--maze); }
-.tile img, .tile .thumb { display: block; width: 100%; height: auto; aspect-ratio: 16/9; object-fit: cover; border-radius: 12px; }
+.tile img, .tile .thumb { border-radius: 12px; }
+.tile img { display: block; width: 100%; height: auto; aspect-ratio: 16/9; object-fit: cover; }
 .tile a:hover .pic, .tile a:focus-visible .pic { box-shadow: 0 0 0 4px var(--red); }
 :is(.dim, [data-theme=dark]) .tile a:hover .pic { box-shadow: 0 0 0 4px var(--cab); }
+.tile .cart .genre { display: none; }
+.tile .cart .name { font-size: 1.3rem; }
 .tile b { display: block; margin-top: 9px; font: 700 1.06rem/1.15 var(--display); letter-spacing: -.01em; overflow-wrap: anywhere; }
 .tile small { display: block; margin-top: 2px; color: var(--muted); font-size: .9rem; }
 .tile .flag { position: absolute; left: 8px; top: 8px; padding: 2px 9px; border-radius: 10px; background: var(--cab); color: var(--ink); font-weight: 700; font-size: .82rem; }
 .tile .flag.out { background: #fff; }
+
+/* Tags and links, as on indie and developer pages */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips li { padding: 4px 12px; border-radius: 13px; background: var(--sheet); color: var(--text); font-size: .95rem; }
 
 /* Ads */
 .ad { width: var(--wrap); max-width: 970px; margin-inline: auto !important; }
