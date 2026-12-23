@@ -17,7 +17,7 @@ const shots = process.env.TABCADE_SHOTS
       for (const key of ['share', 'clipboard']) Object.defineProperty(navigator, key, { value: undefined })
     })
     await page.goto(url)
-    const game = page.frameLocator('[data-coin-player] iframe')
+    const game = page.frameLocator('.coin iframe')
     const canvas = game.locator('main > canvas')
     await canvas.waitFor()
     const capture = async name => {

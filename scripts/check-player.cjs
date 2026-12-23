@@ -21,11 +21,14 @@ const { chromium } = require('playwright'),
       const frame = p.frameLocator('.stage iframe')
       if (name === 'moto-x3m') {
         assert.equal(partner, 0)
-        await p.locator('[data-start]').tap()
+      }
+      // Phones start full screen with one tap. The coin table opens in the page by itself.
+      await p.locator(name.startsWith('grab') ? '#expand' : '[data-start]').tap()
+      await p.locator('#expand[aria-pressed=true]').waitFor()
+      if (name === 'moto-x3m') {
         await p.waitForTimeout(500)
         assert.equal(partner, 1)
       }
-      await p.locator('#expand').tap()
       const sel =
         name === 'tabword'
           ? '.keys'

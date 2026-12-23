@@ -1,0 +1,60 @@
+---
+// The new look. Only play pages use it for now; the other pages still use Base.
+import '../shell.css';
+import Head, { type Props as HeadProps } from '../components/Head.astro';
+import Icon from '../components/Icon.astro';
+import LibraryStatus from '../components/LibraryStatus.astro';
+import { arcadeGames, dailyOrder, inLang } from '../arcade';
+import { games, SITE_NAME } from '../games';
+import { lang as toLang, localize, strings, unprefix } from '../i18n';
+type Props = HeadProps;
+const lang = toLang(Astro.currentLocale), pt = lang === 'pt-BR', t = strings(lang);
+const url = (p: string) => localize(p, lang);
+const other = pt ? 'en' : 'pt-BR';
+const daily = dailyOrder.map((slug) => { const g = inLang(arcadeGames.find((x) => x.slug === slug)!, lang); return { slug, title: g.title, href: url(g.path) }; });
+---
+<!doctype html>
+<html lang={lang} class="dim">
+  <head>
+    <Head {...Astro.props} themeColor="#12124a" />
+    <script is:inline>try { document.documentElement.dataset.paint = JSON.parse(localStorage.getItem('tabcade.paint')) || 'yellow' } catch {}</script>
+  </head>
+  <body data-daily={JSON.stringify(daily)}>
+    <header class="top">
+      <div class="wrap">
+        <a class="brand tab" href={url('/')}>{SITE_NAME}</a>
+        <nav aria-label={pt ? 'Principal' : 'Main'}>
+          <a href={url('/?daily')}>{t.today}</a>
+          <a href={url('/?original')}>{pt ? 'Exclusivos' : 'Exclusives'}</a>
+          <a href={url('/?all')}>{t.allGames}</a>
+        </nav>
+        <form class="search" action={url('/')} role="search">
+          <Icon name="search" />
+          <input type="search" name="q" autocomplete="off" placeholder={pt ? 'Buscar' : 'Search'} aria-label={t.searchAria} />
+          <div class="hits" hidden></div>
+        </form>
+        <div class="side">
+          <a href={url('/library')}><span class="token" data-streak title={pt ? 'Dias seguidos' : 'Days in a row'}>0</span><span>{pt ? 'Meus jogos' : 'My games'}<span data-lib-count></span></span></a>
+          <a class="lang" href={localize(unprefix(Astro.url.pathname.replace(/\.html$/, '')), other)} hreflang={other} lang={other} data-lang-switch={other} aria-label={t.switchLabel}>{t.switchShort}</a>
+        </div>
+      </div>
+    </header>
+    <main data-catalog-ids={[...arcadeGames, ...games].map((g) => g.id).join(' ')}><LibraryStatus /><slot /></main>
+    <footer>
+      <div class="wrap">
+        <span>{pt ? 'Tabcade, fliperama no navegador. Sem cadastro.' : 'Tabcade, an arcade in your browser. No sign-up.'}</span>
+        <a href={url('/about')}>{t.navAbout}</a><a href={url('/about#add')}>{t.footerAdd}</a><a href={url('/about#privacy')}>{t.footerPrivacy}</a>
+      </div>
+    </footer>
+    <nav class="dock" aria-label={pt ? 'Atalhos' : 'Shortcuts'}>
+      <a href={url('/')}><Icon name="home" />{pt ? 'Início' : 'Home'}</a>
+      <a href={url('/?all')}><Icon name="grid" />{t.allGames}</a>
+      <a href={url('/library')}><Icon name="save" />{pt ? 'Meus jogos' : 'My games'}</a>
+    </nav>
+    <script>
+      import '../shell';
+      import { startLibrary } from '../library/client';
+      startLibrary();
+    </script>
+  </body>
+</html>

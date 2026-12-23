@@ -2,10 +2,12 @@
 import { features, followUps } from '../../../editorial';
 import { Image } from 'astro:assets';
 import Triathlon from '../../../components/Triathlon.astro';
+import TokenCard from '../../../components/TokenCard.astro';
 import AdSlot from '../../../components/AdSlot.astro';
 import Icon from '../../../components/Icon.astro';
-import Base from '../../../layouts/Base.astro';
-import { arcadeGames, triathlon, inLang, type ArcadeGame } from '../../../arcade';
+import Tile from '../../../components/Tile.astro';
+import Shell from '../../../layouts/Shell.astro';
+import { arcadeGames, dailyOrder, triathlon, inLang, type ArcadeGame } from '../../../arcade';
 import { langParams, localize, strings } from '../../../i18n';
 
 export const getStaticPaths = () =>
@@ -17,252 +19,206 @@ const pt = game.lang === 'pt-BR';
 const local = game.provider === 'Tabcade';
 const isPlaygama = game.provider === 'Playgama';
 const inTour = triathlon.includes(game.slug);
-// 3D games: wide player, and Escape pauses the game instead of leaving the expanded view.
-const wide = ['tidal-rush', 'loose-jewel', 'kreutz-run'].includes(game.slug);
-const isCoinGame = game.slug === 'grab-that-coin';
-const playerNote = {
-  Playgama: t.notePlaygama,
-  'doom-web': t.noteDoom,
-  Tabcade: game.daily ? t.noteDaily : t.noteTabcade,
-}[game.provider];
+// 3D games use Escape to pause, so it must not also close the full view.
+const pauses = ['tidal-rush', 'loose-jewel', 'kreutz-run'].includes(game.slug);
+const coin = game.slug === 'grab-that-coin';
+const note = { Playgama: t.notePlaygama, 'doom-web': t.noteDoom, Tabcade: '' }[game.provider];
 // An iframe permission defaults to the source origin; allow the publisher's redirect too.
 const gamepad = game.playerRedirectOrigin ? `gamepad 'src' ${game.playerRedirectOrigin}` : 'gamepad';
-// Rotate within each genre so every title has a path back from its peers.
-const position = arcadeGames.findIndex(g => g.id === game.id);
-const others = [...arcadeGames.slice(position + 1), ...arcadeGames.slice(0, position)];
-const related = others.filter(g => g.genre === game.genre && (!game.mobile || g.mobile));
-const daily = others.filter(g => g.daily);
+// Next games: the other dailies for a daily, then the editor's pick, the same genre and our own games.
+// Rotating the list gives every title a path back from its peers. Phone games never lead to a desktop-only one.
+const position = arcadeGames.findIndex((g) => g.id === game.id);
+const others = [...arcadeGames.slice(position + 1), ...arcadeGames.slice(0, position)].filter((g) => !game.mobile || g.mobile);
 const feature = features[game.slug];
-const nextSlug = feature?.next ?? followUps[game.slug];
-const next = others.filter(g => g.slug === nextSlug && (!game.mobile || g.mobile));
-const more = [...new Set([
-  ...(game.daily ? daily.slice(0,1) : []), ...related.slice(0,2), ...next, ...related.slice(2,3),
-  ...others.filter(g => !game.mobile || g.mobile), ...others,
-])].slice(0,5).map(other => inLang(other, game.lang));
+const followUp = feature?.next ?? followUps[game.slug];
+const next = [...new Set([
+  ...(game.daily ? dailyOrder.flatMap((slug) => others.find((g) => g.slug === slug) ?? []) : []),
+  ...others.filter((g) => g.slug === followUp),
+  ...others.filter((g) => g.genre === game.genre),
+  ...others.filter((g) => g.provider === 'Tabcade'),
+  ...others,
+])];
+const first = inLang(next[0], game.lang);
 ---
-<Base title={feature?.[pt ? 'pt' : 'en'] ?? t.seoPlay(game.title)} description={feature ? game.description : t.seoPlayDesc(game.title, game.description, game.mobile)} image={game.cover.src}>
-  <a href={localize('/', game.lang)}>{t.backArcade}</a>
-
-  <div class="layout">
-  <article data-game-slug={game.slug} data-local={local || undefined}>
-    <div class="stage">
-
-    <header class="game-header">
-      <div>
-        <h1>{game.title}</h1>
-        <p class="muted">{game.genreLabel} · {t.by(game.developer)}</p>
+<Shell title={feature?.[pt ? 'pt' : 'en'] ?? t.seoPlay(game.title)} description={feature ? game.description : t.seoPlayDesc(game.title, game.description, game.mobile)} image={game.cover.src}>
+  <div class="wrap room" data-game-slug={game.slug} data-daily={game.daily || undefined}>
+    <article>
+      <div class="stage">
+        <div class="bar">
+          <div><h1>{game.title}</h1><span class="muted">{game.genreLabel}{game.developer !== 'Tabcade' && `, ${t.by(game.developer)}`}</span></div>
+          <button id="retry" hidden><Icon name="reload" /><span>{pt ? 'Recarregar' : 'Reload'}</span></button>
+          <button data-icon data-save={game.id} aria-pressed="false"><Icon name="save" /><span class="off">{pt ? 'Salvar' : 'Save'}</span><span class="on">{pt ? 'Salvo' : 'Saved'}</span></button>
+          <button id="expand" aria-pressed="false" data-exit={pt ? 'Sair da tela cheia' : 'Exit full screen'}><Icon name="expand" /><span>{pt ? 'Tela cheia' : 'Full screen'}</span></button>
+        </div>
+        <a id="today" class="strip" hidden href={localize(game.path, game.lang)}></a>
+        <div class:list={['screen', { coin, tall: game.slug.startsWith('2048') }]} data-local={local || undefined} data-pauses={pauses || undefined}>
+          <div class="cover">
+            <Image src={game.cover} alt="" width={1200} priority />
+            <div class="start">
+              <button class="btn" data-start hidden><Icon name="play" />{pt ? 'Jogar' : 'Play'}</button>
+              <noscript><a class="btn" href={game.sourceUrl}>{t.openPlayer}</a></noscript>
+              {!game.mobile && <p><b>{pt ? 'Precisa de teclado e mouse.' : 'Needs a keyboard and mouse.'}</b></p>}
+              {note && <p>{note}</p>}
+            </div>
+          </div>
+          <template><iframe src={game.embedUrl} title={t.playTitle(game.title)} allow={`autoplay; fullscreen; clipboard-write; accelerometer; gyroscope; screen-wake-lock; web-share; payment; encrypted-media; storage-access; ${gamepad}`} allowfullscreen></iframe></template>
+        </div>
+        {inTour && <a class="strip" data-next-leg hidden></a>}
       </div>
-      <div class="tools">
-        <button data-icon data-save={game.id} aria-pressed="false" aria-label={t.saveAria(game.title)}><Icon name="save"/></button>
-        <button id="expand" aria-pressed="false" data-open={pt ? 'Ampliar' : 'Expand'} data-close={pt ? 'Sair' : 'Exit'}><Icon name="expand"/><span>{pt ? 'Ampliar' : 'Expand'}</span></button>
-      </div>
-    </header>
-
-    <a id="today" hidden href={localize(game.path, game.lang)}></a>
-    {isCoinGame ? (
-      <div class="coin-player" data-coin-player>
-        <noscript>{t.enableJs}</noscript>
-      </div>
-    ) : (<div class:list={['player', { 'player-wide': wide, 'player-2048': local && !wide, 'player-word': game.slug === 'tabword' || game.slug === 'tabwing' }]} data-player data-day-link={game.daily || undefined}>
-      <div class="player-cover">
-        <Image src={game.cover} alt="" width={1200} priority />
-        <div class="player-intro">
-          <button class="btn" type="button" data-start hidden>{t.startGame}</button>
-          <noscript><a class="btn" href={game.sourceUrl}>{t.openPlayer}</a></noscript>
-          {!game.mobile && <strong>{pt ? 'Recomendado para computador com teclado e mouse.' : 'Best on a computer with a keyboard and mouse.'}</strong>}
-          <p>{playerNote}</p>
+      <a class="after" href={localize(first.path, game.lang)}><span>{pt ? 'Depois deste' : 'After this one'}</span><b>{first.title}</b><Icon name="right" /></a>
+      {inTour && <Triathlon slug={game.slug} />}
+      <div class="info">
+        <div><h2>{t.howToPlay}</h2><p>{game.controls}</p></div>
+        <div><h2>{pt ? 'Sobre o jogo' : 'About the game'}</h2><p>{game.description}</p>
+          <p class="links">
+            <a data-full-player href={game.sourceUrl} target="_blank" rel="noopener">{isPlaygama ? t.openPlaygama : t.openPlayer}</a>
+            {isPlaygama && <a href="https://playgama.com/confidential" target="_blank" rel="noopener">{t.playgamaPrivacy}</a>}
+            {game.sourceCodeUrl && <a href={game.sourceCodeUrl} target="_blank" rel="noopener">{t.sourceCode}</a>}
+            {game.license && <a href={game.license.url}>{game.license.name}</a>}
+          </p>
         </div>
       </div>
-      <template>
-        <iframe src={game.embedUrl} title={t.playTitle(game.title)} allow={`autoplay; fullscreen; clipboard-write; accelerometer; gyroscope; screen-wake-lock; web-share; payment; encrypted-media; storage-access; ${gamepad}`} allowfullscreen></iframe>
-      </template>
-    </div>)}
-    <div class="player-links">
-      {inTour && <a data-next-leg hidden></a>}
-      <button id="retry" hidden>{pt ? 'Recarregar jogo' : 'Reload game'}</button>
-      <a data-full-player href={game.sourceUrl} target="_blank" rel="noopener">{isPlaygama ? t.openPlaygama : t.openPlayer}</a>
-      {isPlaygama && <a href="https://playgama.com/confidential" target="_blank" rel="noopener">{t.playgamaPrivacy}</a>}
-      {game.sourceCodeUrl && <a href={game.sourceCodeUrl} target="_blank" rel="noopener">{t.sourceCode}</a>}
-      {game.license && <a href={game.license.url}>{game.license.name}</a>}
-    </div>
-    </div>
-    {inTour && <Triathlon slug={game.slug}/>}
-    <div class="instructions">
-      <p>{game.description}</p>
-      <h2>{t.howToPlay}</h2>
-      <p>{game.controls}</p>
-    </div>
-  </article>
-
-  <aside aria-labelledby="more-title">
-    <h2 id="more-title"><Icon name="play"/>{pt ? 'Jogue a seguir' : 'Up next'}</h2>
-    {more.map(other => <a href={localize(other.path, game.lang)}>
-      <Image src={other.cover} alt="" width={200} loading="lazy"/>
-      <span>{other.title}<small>{other.genreLabel}</small></span><Icon name="right"/>
-    </a>)}
-  </aside>
+      {game.daily && <div class="tokens"><TokenCard /></div>}
+    </article>
+    <aside aria-labelledby="more"><h2 id="more">{game.daily ? (pt ? 'Outros desafios de hoje' : 'More of today’s challenges') : (pt ? 'Jogue também' : 'Play these too')}</h2><ul>{next.slice(0, 5).map((g) => <Tile game={g} />)}</ul></aside>
   </div>
-  {local && <AdSlot/>}
-</Base>
+  {local && <AdSlot />}
+  <section class="wrap"><div class="head"><h2>{pt ? 'Mais jogos que abrem aqui' : 'More games that open here'}</h2></div><ul class="tiles">{next.slice(5, 17).map((g) => <Tile game={g} />)}</ul></section>
+</Shell>
 
 <script>
-  import { remember } from "../../../recent";
-  const slug = document.querySelector<HTMLElement>("[data-game-slug]")!.dataset.gameSlug!;
-  const stage = document.querySelector<HTMLElement>('.stage')!;
-  const expand = document.querySelector<HTMLButtonElement>('#expand')!;
-  const retry = document.querySelector<HTMLButtonElement>('#retry')!;
-  const local = !!document.querySelector('[data-local]');
-  function zoom(on: boolean) {
-    stage.classList.toggle('expanded', on);
-    expand.setAttribute('aria-pressed', String(on));
-    expand.querySelector('span')!.textContent = (on ? expand.dataset.close : expand.dataset.open)!;
-    for (const el of document.querySelectorAll<HTMLElement>('body > header, body > footer, main > a, .layout > aside, [data-triathlon], .instructions, main > .ad')) el.inert = on;
-    if (!on) expand.focus();
-  }
-  function escape(e: KeyboardEvent) {
-    if (e.key === 'Escape' && stage.classList.contains('expanded')) zoom(false);
-  }
-  expand.onclick = () => zoom(!stage.classList.contains('expanded'));
-  document.addEventListener('keydown', escape);
-  function mounted(frame: HTMLIFrameElement) {
-    retry.hidden = false;
-    retry.onclick = () => {
-      // Remount even when the current URL includes a challenge fragment.
-      if (coinPlayer) { loadTable(); return; }
-      const replacement = frame.cloneNode(false) as HTMLIFrameElement;
-      mounted(replacement);
-      frame.replaceWith(replacement);
-      replacement.focus();
-    };
-    if (local && !stage.querySelector('.player-wide')) frame.addEventListener('load', () => {
-      frame.contentDocument?.addEventListener('keydown', escape);
-    });
-    remember(slug);
-  }
-  window.addEventListener('message', event => {
-    if (!local || event.origin !== location.origin || event.source !== stage.querySelector('iframe')?.contentWindow || event.data?.type !== 'edition') return;
-    const notice = document.querySelector<HTMLAnchorElement>('#today')!;
-    notice.hidden = event.data.current;
-    notice.textContent = event.data.day + (document.documentElement.lang === 'pt-BR' ? ' · Jogar o de hoje →' : ' · Play today’s →');
-  });
-  const coinPlayer = document.querySelector<HTMLElement>('[data-coin-player]');
-  let loadTable: () => void;
-  if (coinPlayer) {
-    const open = document.querySelector<HTMLAnchorElement>('[data-full-player]')!;
-    let observer: ResizeObserver | undefined;
-    loadTable = () => {
-      observer?.disconnect();
-      const url = new URL(open.pathname + open.search, location.origin);
-      url.hash = location.hash.length <= 32 ? location.hash : 'invalid';
-      open.href = url.href;
-      const frame = document.createElement('iframe');
-      frame.title = document.documentElement.lang === 'pt-BR' ? 'Jogar Grab That Coin' : 'Play Grab That Coin';
-      frame.allow = 'clipboard-write; web-share';
-      frame.addEventListener('load', () => {
-        const main = frame.contentDocument?.querySelector('main');
-        if (!main || !frame.isConnected) return;
-        observer = new ResizeObserver(() => {
-          coinPlayer.style.height = Math.ceil(main.getBoundingClientRect().height) + 'px';
-        });
-        observer.observe(main);
-      });
-      frame.src = url.href;
-      coinPlayer.replaceChildren(frame);
-      mounted(frame);
-    };
-    loadTable();
-    window.addEventListener('hashchange', loadTable);
-  }
-  const player = document.querySelector('[data-player]');
-  const start = player?.querySelector<HTMLButtonElement>('[data-start]');
-  const frame = player?.querySelector('template')?.content.firstElementChild;
+  import { remember } from '../../../recent';
+  import { nextDaily } from '../../../shell';
+  const $ = <T extends HTMLElement = HTMLElement>(q: string) => document.querySelector<T>(q)!;
+  const pt = document.documentElement.lang === 'pt-BR';
+  const room = $('.room'), stage = $('.stage'), screen = $('.screen'), retry = $('#retry'), play = $('[data-start]');
+  const expand = $('#expand'), label = expand.querySelector('span')!, enter = label.textContent!;
+  const local = screen.hasAttribute('data-local'), pauses = screen.hasAttribute('data-pauses'), coin = screen.classList.contains('coin');
+  const phone = matchMedia('(max-width: 760px), (max-height: 500px)').matches;
 
-  if (player && start && frame instanceof HTMLIFrameElement) {
-    if (player.hasAttribute('data-day-link')) {
-      const day = new URLSearchParams(location.search).get('day');
-      if (day && /^\d{4}-\d{2}-\d{2}$/.test(day) && Number.isFinite(Date.parse(day)) && new Date(day).toISOString().startsWith(day)) {
-        const url = new URL(frame.getAttribute('src')!, location.origin);
-        url.searchParams.set('day', day);
-        frame.src = url.href;
-        const full = document.querySelector<HTMLAnchorElement>('[data-full-player]');
-        if (full) full.href = url.href;
-      }
+  // iPhones have no element full screen, so the stage can also cover the page by itself.
+  const isFull = () => document.fullscreenElement === stage || stage.classList.contains('full');
+  function paint() {
+    const on = isFull();
+    expand.setAttribute('aria-pressed', String(on));
+    label.textContent = on ? expand.dataset.exit! : enter;
+    document.body.style.overflow = on ? 'hidden' : '';
+    for (const el of document.querySelectorAll<HTMLElement>('body > :not(main, script), main > :not(.room), .room > aside, article > :not(.stage)')) el.inert = on;
+  }
+  async function setFull(on: boolean) {
+    if (!on) {
+      stage.classList.remove('full');
+      if (document.fullscreenElement) await document.exitFullscreen();
+    } else try {
+      await stage.requestFullscreen();
+      // Where the browser allows it, a tap on Escape pauses the game and holding it leaves full screen.
+      if (pauses) (navigator as any).keyboard?.lock?.(['Escape']).catch(() => {});
+    } catch { stage.classList.add('full'); }
+    paint();
+  }
+  const escape = (e: KeyboardEvent) => { if (e.key === 'Escape' && stage.classList.contains('full')) setFull(false); };
+  expand.onclick = () => setFull(!isFull());
+  document.addEventListener('fullscreenchange', paint);
+  document.addEventListener('keydown', escape);
+
+  let table: ResizeObserver | undefined;
+  function start() {
+    const frame = screen.querySelector('template')!.content.firstElementChild!.cloneNode() as HTMLIFrameElement;
+    const url = new URL(frame.getAttribute('src')!, location.href);
+    const day = room.hasAttribute('data-daily') && new URLSearchParams(location.search).get('day');
+    if (day && /^\d{4}-\d{2}-\d{2}$/.test(day) && Number.isFinite(Date.parse(day)) && new Date(day).toISOString().startsWith(day)) url.searchParams.set('day', day);
+    if (coin) url.hash = location.hash.length <= 32 ? location.hash : 'invalid'; // duel links
+    if (local) {
+      $<HTMLAnchorElement>('[data-full-player]').href = url.href;
+      frame.addEventListener('load', () => {
+        if (!pauses) frame.contentDocument?.addEventListener('keydown', escape);
+        // The coin table grows with its editor and gallery, so the page scrolls instead of the frame.
+        const main = coin && frame.isConnected && frame.contentDocument?.querySelector('main');
+        table?.disconnect();
+        if (main) (table = new ResizeObserver(() => { frame.style.height = Math.ceil(main.getBoundingClientRect().height) + 'px'; })).observe(main);
+      });
     }
-    function launch() {
-      if (!player || !(frame instanceof HTMLIFrameElement)) return;
-      mounted(frame);
-      player.replaceChildren(frame);
-      if (!local) frame.focus();
-    }
-    if (local) launch();
-    else {
-      start.hidden = false;
-      start.addEventListener('click', launch, { once:true });
-    }
+    frame.src = url.href;
+    screen.querySelector(':scope > .cover, :scope > iframe')!.replaceWith(frame);
+    retry.hidden = false;
+    remember(room.dataset.gameSlug!);
+    return frame;
+  }
+  play.hidden = false;
+  play.onclick = () => { start().focus({ preventScroll: true }); if (phone) setFull(true); };
+  retry.onclick = () => start().focus({ preventScroll: true });
+  // Our own games open by themselves. Partners may set cookies, and phones need the tap for full screen.
+  // The coin table is taller than a phone, so it stays in the page.
+  if (local && (!phone || coin)) start();
+  if (coin) window.addEventListener('hashchange', start);
+
+  window.addEventListener('message', (e) => {
+    if (!local || e.origin !== location.origin || e.source !== screen.querySelector('iframe')?.contentWindow || e.data?.type !== 'edition') return;
+    const notice = $('#today');
+    notice.hidden = e.data.current;
+    notice.textContent = e.data.day + (pt ? ', jogar o de hoje' : ', play today’s');
+  });
+
+  // For a daily, point to the first challenge still open today.
+  if (room.hasAttribute('data-daily')) {
+    const after = $<HTMLAnchorElement>('.after');
+    const point = () => { const n = nextDaily(room.dataset.gameSlug); if (n) { after.href = n.href; after.querySelector('b')!.textContent = n.title; } };
+    point();
+    document.addEventListener('daily', point);
   }
 </script>
 
 <style>
-  .coin-player { width: 100%; height: min(calc(75vw + 160px), 625px); overflow: hidden; border-radius: 14px; background: #132923; }
-  .coin-player :global(iframe) { width: 100%; height: 100%; border: 0; }
-  .game-header { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; justify-content: space-between; margin-bottom: 16px; }
-  .game-header p { margin: 0; }
-  .player { position: relative; display: grid; width: 100%; aspect-ratio: 16 / 9; min-height: 240px; overflow: hidden; background: #100d1c; border: 1px solid var(--line); border-radius: 14px; }
-  .player-cover { position: relative; display: grid; place-items: center; min-width: 0; }
-  .player-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .38; }
-  .player-intro { position: relative; max-width: 35ch; margin: 12px; padding: 16px; background: #171027ed; text-align: center; border-radius: 10px; }
-  .player-intro p { margin: 12px 0 0; font-size: .875rem; }
-  iframe { width: 100%; height: 100%; border: 0; }
-  iframe:focus-visible { outline-offset: -4px; }
-
-  .layout { display:grid; grid-template-columns:minmax(0,2.25fr) minmax(275px,1fr); align-items:start; gap:20px; margin-top:14px; }
-  .stage,aside { background:var(--card); border:1px solid var(--line); border-radius:18px; min-width:0; }
-  article { min-width:0; }
-  .game-header { flex-wrap:nowrap; align-items:center; padding:12px 16px; margin:0; }
-  h1 { font-size:clamp(1.2rem,2vw,1.75rem); margin:0; overflow-wrap:anywhere; }
-  .game-header p { font-size:.9rem; }
-  .tools,.tools button,.player-links,aside a,aside h2 { display:flex; align-items:center; gap:9px; }
-  .tools button { border-radius:10px; padding:9px; min-height:42px; background:none; color:inherit; border:1px solid #ffffff45; font:inherit; cursor:pointer; }
-  .tools button:hover,.tools [aria-pressed=true],aside a:hover,aside h2 :global(svg) { color:var(--coin); }
-  [data-save][aria-pressed=true] :global(svg) { fill:currentColor; }
-  #today { padding:6px 14px; display:block; color:var(--coin); }
-  .player-wide:has(iframe) { aspect-ratio:16/9; min-height:400px; background:#091b30; }
-  .player-2048:has(iframe) { aspect-ratio:auto; height:clamp(600px,78dvh,780px); background:#faf8ef; }
-  .player-word:has(iframe) { background:var(--bg); }
-  .player-links { padding:10px 16px; font-size:.9rem; gap:8px 16px; flex-wrap:wrap; }
-  [data-next-leg] { color:var(--coin);font-weight:700; }
-  #retry { color:var(--link); text-decoration:underline; background:none; border:0; padding:0; font:inherit; cursor:pointer; }
-  aside { padding:18px; }
-  aside h2 { margin:0 0 10px; }
-  aside a { color:inherit; font:700 1rem var(--display); padding:8px 0; text-decoration:none; }
-  aside img { width:32%; height:auto; aspect-ratio:16/9; border-radius:9px; object-fit:cover; }
-  aside span { flex:1; overflow-wrap:anywhere; }
-  aside small { display:block; color:var(--muted); margin-top:4px; font:400 .875rem Atkinson,sans-serif; }
-  .instructions { max-width:66ch; }
-  .instructions h2 { margin-top:20px; }
-  .instructions p { margin:10px 0; }
-  .stage.expanded { position:fixed; inset:0; z-index:20; border:0; border-radius:0; display:flex; flex-direction:column; overflow:auto; }
-  :global(body:has(.stage.expanded)) { overflow:hidden; }
-  .expanded .player { flex:1; min-height:180px; aspect-ratio:auto; height:auto; }
-  .expanded .coin-player { flex-shrink:0; }
-  .expanded .game-header { position:sticky; top:0; z-index:2; background:var(--card); }
-  @media(max-width:900px){.layout{grid-template-columns:1fr}aside img{max-width:115px}}
-  @media(max-width:600px){
-    .player { min-height:300px; }
-    .player-wide:has(iframe){aspect-ratio:auto;height:clamp(490px,72dvh,720px)}
-    .player-2048:has(iframe){height:clamp(490px,72dvh,650px)}
-    .game-header{padding:8px;gap:5px}.game-header p{display:none}.tools{gap:5px}
-    .tools button{padding:6px;font-size:.875rem}
-    .player-links{font-size:.82rem;padding:8px}
-    .layout{margin-top:8px}
-    :global(body:has(.stage) .top){padding:8px 16px;gap:4px}
-    :global(body:has(.stage) .top nav a){padding:4px 6px;font-size:.9rem}
+  .room { display: grid; grid-template-columns: minmax(0, 1fr) 236px; gap: 26px; padding-top: 22px; --screen: clamp(420px, 100vh - 235px, 800px); }
+  .stage { display: flex; flex-direction: column; border-radius: 16px 16px 6px 6px; overflow: hidden; background: var(--panel); }
+  .bar { display: flex; align-items: center; gap: 6px; padding: 10px 10px 10px 20px; }
+  .bar > div { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 14px; }
+  h1 { font-size: clamp(1.25rem, 2.4vw, 1.75rem); overflow-wrap: anywhere; }
+  .bar button { position: relative; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 22px; background: none; font-weight: 700; white-space: nowrap; }
+  .bar button:hover { background: #ffffff1f; }
+  .bar [aria-pressed=true] { color: var(--cab); }
+  [aria-pressed=true] > .off, [aria-pressed=false] > .on { display: none; }
+  .strip { padding: 11px 20px; color: var(--cab); font-weight: 700; }
+  .screen { position: relative; height: var(--screen); background: #000; }
+  .screen :global(iframe) { display: block; width: 100%; height: 100%; border: 0; margin: auto; }
+  .screen :global(iframe:focus-visible) { outline-offset: -4px; }
+  .screen.coin:has(iframe) { height: auto; background: #132923; }
+  .screen.coin :global(iframe) { max-width: calc((var(--screen) - 165px) / .75); height: min(75vw + 160px, 625px); }
+  .full .screen, .stage:fullscreen .screen { flex: 1; height: auto; min-height: 0; overflow: auto; }
+  .stage.full { position: fixed; inset: 0; z-index: 50; border-radius: 0; }
+  @media (min-width: 761px) and (min-height: 501px) { .stage:not(.full, :fullscreen) .tall { min-height: 550px; } }
+  .cover, .cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .cover { display: grid; place-items: end center; padding-bottom: 7%; }
+  .cover::after { content: ''; position: absolute; inset: 40% 0 0; background: linear-gradient(#0000, #06062ce8); }
+  .start { position: relative; z-index: 1; text-align: center; padding-inline: 16px; }
+  .start .btn { min-height: 68px; padding-inline: 48px; border-radius: 34px; font-size: 1.6rem; }
+  .start p { margin-top: 14px; font-size: .95rem; }
+  .after { display: flex; align-items: center; gap: 12px; padding: 14px 20px; border-radius: 6px 6px 16px 16px; margin-top: 4px; background: var(--cab); color: var(--ink); text-decoration: none; font-size: 1.05rem; }
+  .after b { flex: 1; font: 800 1.2rem/1.1 var(--display); }
+  .after:hover { filter: brightness(1.07); }
+  .info { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; margin-top: 30px; }
+  .info h2 { font-size: 1.35rem; margin-bottom: 8px; }
+  .links { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 12px; font-size: .95rem; color: var(--muted); }
+  .tokens { margin-top: 36px; }
+  .tokens :global(.card ol) { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  .tokens :global(.card) { border-radius: 16px; }
+  aside h2 { font-size: 1.25rem; margin: 14px 0 16px; }
+  aside ul { display: grid; gap: 18px; }
+  @media (max-width: 1080px) {
+    .room { grid-template-columns: minmax(0, 1fr); }
+    aside ul { grid-template-columns: repeat(5, minmax(150px, 1fr)); overflow-x: auto; padding: 5px; margin: -5px; }
   }
-  @media(max-height:500px){
-    .expanded .game-header p{display:none}
-    .expanded .game-header{padding:3px 10px}
-    .expanded .player-links{padding:5px 12px;font-size:.8rem}
-    .expanded .player:has(iframe){height:auto;min-height:200px}
-    .expanded .coin-player { flex:1; min-height:190px; height:auto !important; }
+  @media (max-width: 760px) {
+    .room { padding-top: 12px; gap: 18px; --screen: clamp(490px, 72dvh, 720px); }
+    .bar { padding-left: 14px; } .bar > div { display: block; } .bar .muted { font-size: .9rem; }
+    .bar button { padding: 0 11px; } .bar button:not(#expand[aria-pressed=true]) span { position: absolute; clip-path: inset(50%); }
+    .stage:not(.full, :fullscreen) .screen:has(.cover) { height: auto; aspect-ratio: 1/1; }
+    .screen.coin :global(iframe) { max-width: none; }
+    .info { grid-template-columns: 1fr; gap: 22px; margin-top: 24px; }
+  }
+  @media (max-height: 500px) {
+    .room { --screen: clamp(240px, 100dvh - 80px, 420px); }
+    .bar { padding-block: 2px; } .bar .muted { display: none; }
+    .full .coin :global(iframe), .stage:fullscreen .coin :global(iframe) { height: 100% !important; max-width: none; }
   }
 </style>

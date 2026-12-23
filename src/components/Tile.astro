@@ -1,0 +1,13 @@
+---
+import { Image } from 'astro:assets';
+import { inLang, type ArcadeGame } from '../arcade';
+import { localize } from '../i18n';
+interface Props { game: ArcadeGame }
+const g = inLang(Astro.props.game, Astro.currentLocale);
+---
+<li class="tile">
+  <a href={localize(g.path, g.lang)}>
+    <span class="pic"><Image src={g.cover} width={480} alt="" loading="lazy" />{g.daily && <span class="flag">{g.lang === 'pt-BR' ? 'Todo dia' : 'Daily'}</span>}</span>
+    <b>{g.title}</b><small>{g.genreLabel}</small>
+  </a>
+</li>

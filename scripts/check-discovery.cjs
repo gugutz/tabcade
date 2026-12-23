@@ -73,7 +73,11 @@ const base = 'http://127.0.0.1:' + port
         if (slug !== 'pairs') await page.goto(base + locale + '/play/' + slug)
         const game = page.frameLocator('iframe')
         const buttons = game.locator('#grid button')
-        await buttons.first().waitFor()
+        const begin = async () => {
+          if (width < 500) await page.locator('[data-start]').tap()
+          await buttons.first().waitFor()
+        }
+        await begin()
         assert.equal(await game.locator('html').getAttribute('lang'), locale ? 'pt-BR' : 'en')
         assert.ok(await game.locator('html').evaluate(el => el.scrollWidth <= innerWidth))
         const play = async i => (width < 500 ? buttons.nth(i).tap() : buttons.nth(i).press('Enter'))
@@ -96,7 +100,7 @@ const base = 'http://127.0.0.1:' + port
         }
         await game.locator('#message.done').waitFor()
         await page.reload()
-        await game.locator('#grid button').first().waitFor()
+        await begin()
         assert.doesNotMatch(await game.locator('#best').innerText(), /—/)
         await game.locator('select').selectOption('2')
         assert.equal(await buttons.count(), slug === 'pairs' ? 24 : 25)

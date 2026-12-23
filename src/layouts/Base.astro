@@ -1,17 +1,13 @@
 ---
 import LibraryStatus from '../components/LibraryStatus.astro';
+import Head, { type Props as HeadProps } from '../components/Head.astro';
 import { arcadeGames } from '../arcade';
 import { games, SITE_NAME } from '../games';
 import { lang as toLang, localize, strings, unprefix } from '../i18n';
-interface Props { noindex?: boolean; title?: string; description?: string; image?: string }
+type Props = HeadProps;
 const lang = toLang(Astro.currentLocale);
 const t = strings(lang);
-const { title, description = t.siteDescription, image } = Astro.props;
-const fullTitle = title ? `${title} · ${SITE_NAME}` : SITE_NAME;
-const canonical = new URL(Astro.url.pathname.replace(/(index)?\.html$/, ''), Astro.site);
-const path = canonical.pathname;
-const enPath = unprefix(path);
-const alt = { en: new URL(localize(enPath, 'en'), Astro.site), pt: new URL(localize(enPath, 'pt-BR'), Astro.site) };
+const enPath = unprefix(Astro.url.pathname.replace(/(index)?\.html$/, ''));
 const other = lang === 'en' ? 'pt-BR' : 'en';
 const current = /^\/(play|games|dev)\//.test(enPath) ? '/' : enPath;
 const nav = [['/', t.navGames], ['/library', t.navLibrary], ['/about', t.navAbout]];
@@ -19,41 +15,7 @@ const nav = [['/', t.navGames], ['/library', t.navLibrary], ['/about', t.navAbou
 <!doctype html>
 <html lang={lang}>
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{fullTitle}</title>
-    <meta name="description" content={description} />
-    {(Astro.props.noindex || enPath === '/library') && <meta name="robots" content="noindex"/>}
-    <link rel="canonical" href={canonical} />
-    <link rel="alternate" hreflang="en" href={alt.en} />
-    <link rel="alternate" hreflang="pt-BR" href={alt.pt} />
-    <link rel="alternate" hreflang="x-default" href={alt.en} />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <meta property="og:title" content={fullTitle} />
-    <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonical} />
-    <meta property="og:locale" content={lang === 'en' ? 'en_US' : 'pt_BR'} />
-    {image && <meta property="og:image" content={new URL(image, Astro.site)} />}
-    <meta name="color-scheme" content="dark" />
-    <meta name="theme-color" content="#1b1631" />
-    <link rel="preload" href="/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin />
-    <script is:inline define:vars={{ swapHref: localize(enPath, other) }}>
-      // Language: the choice made with the EN/PT toggle wins. Without one, a browser set to Portuguese
-      // (Brazil, Portugal...) gets /pt. Runs in <head> so the other language never flashes. Crawlers
-      // browse in English and see both versions through hreflang.
-      (() => {
-        let want = null;
-        try { want = localStorage.getItem('lang'); } catch {}
-        if (want !== 'en' && want !== 'pt-BR') want = null;
-        const override = new URLSearchParams(location.search).get('locale');
-        if (override === 'en' || override === 'pt-BR') want = override;
-        else {
-          try { want = sessionStorage.getItem('tabcade-language') || want; } catch { return; }
-        }
-        if (!want && /^pt\b/i.test(navigator.language || '')) want = 'pt-BR';
-        if (want && want !== document.documentElement.lang) location.replace(swapHref + location.search + location.hash);
-      })();
-    </script>
+    <Head {...Astro.props}/>
   </head>
   <body>
     <slot name="header"><header class="top">
@@ -69,26 +31,6 @@ const nav = [['/', t.navGames], ['/library', t.navLibrary], ['/about', t.navAbou
     </header></slot>
     <main data-catalog-ids={[...arcadeGames, ...games].map(game => game.id).join(' ')}>{enPath !== '/library' && <LibraryStatus/>}<slot /></main>
     <footer><a href={localize('/about', lang)}>{t.navAbout}</a> · <a href={localize('/about#add', lang)}>{t.footerAdd}</a> · <a href={localize('/about#privacy', lang)}>{t.footerPrivacy}</a></footer>
-    <script is:inline>
-      // The toggle remembers the choice, and keeps the query (filters) and hash (library link).
-      document.addEventListener('click', (e) => {
-        const el = e.target.closest('[data-lang-switch]');
-        if (!el) return;
-        const target = new URL(el.href);
-        target.search = location.search;
-        target.hash = location.hash;
-        target.searchParams.delete('locale');
-        try {
-          localStorage.setItem('lang', el.dataset.langSwitch);
-          sessionStorage.removeItem('tabcade-language');
-        } catch {
-          try { sessionStorage.setItem('tabcade-language', el.dataset.langSwitch); }
-          catch { target.searchParams.set('locale', el.dataset.langSwitch); }
-        }
-        e.preventDefault();
-        location.href = target.href;
-      });
-    </script>
     <script>
       import { startLibrary } from '../library/client';
       startLibrary();

@@ -25,9 +25,18 @@ assert(Number.isInteger(port) && port > 0 && port <= 65535)
       const path = 'http://127.0.0.1:' + port + lang
       const day = '2026-03-01'
       const f = p.frameLocator('iframe').first()
+      // Phones need a tap to start; leave full screen to reach the rest of the page.
+      const begin = async () => {
+        if (width > 760) return
+        await p.locator('[data-start]').tap()
+        await p.locator('#expand[aria-pressed=true]').waitFor()
+        await p.locator('#expand').tap()
+        await p.locator('#expand[aria-pressed=false]').waitFor()
+      }
       await p.goto(path + '/')
       await p.locator('[data-tour]').waitFor()
       await p.goto(path + '/play/cat-from-402?day=' + day)
+      await begin()
       await p.locator('#today').waitFor()
       assert.equal(await p.locator('[data-triathlon] output').textContent(), '0/3')
       await f.locator('#action').click()
@@ -37,6 +46,7 @@ assert(Number.isInteger(port) && port > 0 && port <= 65535)
         await f.locator('#action').click()
       }
       await p.locator('[data-next-leg]').click()
+      await begin()
       await f.locator('#stops button').first().waitFor()
       assert.equal(p.url(), path + '/play/last-metro?day=' + day)
       for (let i = 0; i < 3; i++) {
@@ -50,6 +60,7 @@ assert(Number.isInteger(port) && port > 0 && port <= 65535)
       }
       await p.locator('[data-next-leg]').click()
       assert.equal(p.url(), path + '/play/pocket-pilot?day=' + day)
+      await begin()
       for (let i = 0; i < 5; i++) {
         await f.locator('#choices button').first().click()
         if (i !== 4) await f.locator('#next').click()

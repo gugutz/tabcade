@@ -784,6 +784,8 @@ const game2048: ArcadeEntry = {
 };
 
 export const triathlon = ['cat-from-402', 'last-metro', 'pocket-pilot'];
+// Daily games, the easiest to understand without reading first.
+export const dailyOrder = ['last-metro', 'cat-from-402', 'pocket-pilot', 'tabwing', '2048-daily', 'tabword'];
 const dailyGames: ArcadeEntry[] = [
   {
     id: 'tabcade/cat-from-402',
