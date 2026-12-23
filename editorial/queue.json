@@ -223,5 +223,170 @@
       "added": "2026-12-22"
     },
     "reason": "Confirmar acesso gratuito"
+  },
+  {
+    "id": "51009524",
+    "author": "ck_one",
+    "game": {
+      "title": "City Blocks",
+      "play_url": "https://cityblocks.art/play",
+      "source_url": "https://news.ycombinator.com/item?id=51009524",
+      "description": "Open-world game inspired by Pi",
+      "genre": "other",
+      "ads": "unknown",
+      "purchases": "unknown",
+      "added": "2026-12-23"
+    },
+    "reason": "Confirmar acesso gratuito"
+  },
+  {
+    "id": "51013957",
+    "author": "janjongboom",
+    "game": {
+      "title": "Summer Challenge",
+      "play_url": "https://summer.janjongboom.com/",
+      "source_url": "https://news.ycombinator.com/item?id=51013957",
+      "description": "Recreation of 1992 the Games: Summer Challenge",
+      "genre": "other",
+      "ads": "unknown",
+      "purchases": "unknown",
+      "added": "2026-12-23"
+    },
+    "reason": "Confirmar acesso gratuito"
+  },
+  {
+    "id": "51014204",
+    "author": "mroffclock",
+    "game": {
+      "title": "GamedayScope",
+      "play_url": "https://gamedayscope.com/",
+      "source_url": "https://news.ycombinator.com/item?id=51014204",
+      "description": "Enter your ZIP and the services you pay for to see what channel tonight's games are on, which streaming app carries them, and whether you can watch.",
+      "genre": "other",
+      "ads": "unknown",
+      "purchases": "unknown",
+      "added": "2026-12-23"
+    },
+    "reason": "Confirmar acesso gratuito"
+  },
+  {
+    "id": "51016012",
+    "author": "yildirim",
+    "game": {
+      "title": "LLM Arena",
+      "play_url": "https://arena.salihy.com",
+      "source_url": "https://news.ycombinator.com/item?id=51016012",
+      "description": "Let AI agents play games over MCP under the same conditions, and compare how they decide.",
+      "genre": "other",
+      "ads": "unknown",
+      "purchases": "unknown",
+      "added": "2026-12-23"
+    },
+    "reason": "Confirmar acesso gratuito"
+  },
+  {
+    "id": "51016297",
+    "author": "arcytech77",
+    "game": {
+      "title": "Alpine",
+      "play_url": "https://alpine.play.colossum.io/",
+      "source_url": "https://news.ycombinator.com/item?id=51016297",
+      "description": "Play Alpine free online—a 3D snowboarding and skiing game by Colossum Studios. Free browser game for Chromebook, PC, Mac & mobile—34 courses, no download.",
+      "genre": "other",
+      "ads": "unknown",
+      "purchases": "unknown",
+      "added": "2026-12-23"
+    },
+    "reason": "Confirmar a mecânica e o objetivo"
+  },
+  {
+    "id": "51021596",
+    "author": "gmitrev",
+    "game": {
+      "title": "Trivian",
+      "play_url": "https://trivian.party/",
+      "source_url": "https://news.ycombinator.com/item?id=51021596",
+      "description": "A trivia party game for your TV where you can sabotage your friends. No app and no account needed.",
+      "genre": "other",
+      "ads": "unknown",
+      "purchases": "unknown",
+      "added": "2026-12-23"
+    },
+    "reason": "Confirmar acesso gratuito"
+  },
+  {
+    "id": "51023582",
+    "author": "wudwerd01",
+    "game": {
+      "title": "Call the touchdown",
+      "play_url": "https://wudwerd.github.io/27-left/touchdown/",
+      "source_url": "https://news.ycombinator.com/item?id=51023582",
+      "description": "Four seconds at Heathrow. One tap. Play free in your browser.",
+      "genre": "other",
+      "ads": "unknown",
+      "purchases": "unknown",
+      "added": "2026-12-23"
+    },
+    "reason": "Confirmar a mecânica e o objetivo"
+  },
+  {
+    "id": "51024018",
+    "author": "silyevsk1",
+    "game": {
+      "title": "Opposites Stick",
+      "play_url": "https://www.silyevsk.com/oppositesstick/try/",
+      "source_url": "https://news.ycombinator.com/item?id=51024018",
+      "description": "Magnetic logic puzzles: like poles push, opposites stick. Learn the rules in five quick moves, then solve three 3-move puzzles.",
+      "genre": "puzzle",
+      "ads": "unknown",
+      "purchases": "unknown",
+      "added": "2026-12-23"
+    },
+    "reason": "Confirmar acesso gratuito"
+  },
+  {
+    "id": "51024360",
+    "author": "select1dev",
+    "game": {
+      "title": "Dosirun",
+      "play_url": "https://dosirun.select1.app/nyc",
+      "source_url": "https://news.ycombinator.com/item?id=51024360",
+      "description": "Collect the stamps of 16 sights in New York and keep away from the chasers. A map of all of New York City made as a diorama. The subway trains running now move across it, placed from the MTA’s live data. 추격자를 피해 뉴욕 명소 16곳의 스탬프를 모두 모으세요. 뉴욕시 전체를 디오라마로 만든 지도입니다. 지금 운행 중인 지하철 열차가 MTA의 실시간 정보에 따라 그 위에서…",
+      "genre": "other",
+      "ads": "unknown",
+      "purchases": "unknown",
+      "added": "2026-12-23"
+    },
+    "reason": "Confirmar acesso gratuito"
+  },
+  {
+    "id": "51024641",
+    "author": "phaser",
+    "game": {
+      "title": "Bureau",
+      "play_url": "https://bureau.tubatuba.net/",
+      "source_url": "https://news.ycombinator.com/item?id=51024641",
+      "description": "Write your C++ game's UI in React and TypeScript, and draw it in your own render pass on Metal, Vulkan, Direct3D or OpenGL, with no browser in the way.",
+      "genre": "other",
+      "ads": "unknown",
+      "purchases": "unknown",
+      "added": "2026-12-23"
+    },
+    "reason": "Confirmar acesso gratuito"
+  },
+  {
+    "id": "51025086",
+    "author": "morrowfield",
+    "game": {
+      "title": "RAIN RIOT",
+      "play_url": "https://rainriot.app/",
+      "source_url": "https://news.ycombinator.com/item?id=51025086",
+      "description": "Eight motorbikes, one wet Tokyo street, no rules. Play it in your browser.",
+      "genre": "other",
+      "ads": "unknown",
+      "purchases": "unknown",
+      "added": "2026-12-23"
+    },
+    "reason": "Confirmar acesso gratuito"
   }
 ]
