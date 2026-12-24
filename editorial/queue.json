@@ -388,5 +388,171 @@
       "added": "2026-12-23"
     },
     "reason": "Confirmar acesso gratuito"
+  },
+  {
+    "id": "51026560",
+    "author": "tterimaa",
+    "game": {
+      "title": "Create your own location guessing game",
+      "play_url": "https://geo-quiz.app",
+      "source_url": "https://news.ycombinator.com/item?id=51026560",
+      "description": "Turn your photos into an interactive map quiz. Challenge your friends to guess where each photo was taken.",
+      "genre": "puzzle",
+      "ads": "unknown",
+      "purchases": "unknown",
+      "added": "2026-12-24"
+    },
+    "reason": "Confirmar acesso gratuito"
+  },
+  {
+    "id": "51030391",
+    "author": "zagga",
+    "game": {
+      "title": "Halflight",
+      "play_url": "https://halflight.zindex.co.uk/?from=hn",
+      "source_url": "https://news.ycombinator.com/item?id=51030391",
+      "description": "Two armies, one line of dusk. Build, scout, counter and gamble your way to the enemy Core.",
+      "genre": "strategy",
+      "ai": true,
+      "ads": "unknown",
+      "purchases": "unknown",
+      "added": "2026-12-24"
+    },
+    "reason": "Confirmar acesso gratuito"
+  },
+  {
+    "id": "51032211",
+    "author": "lynsea",
+    "game": {
+      "title": "Variant Daily",
+      "play_url": "https://variantdaily.app/",
+      "source_url": "https://news.ycombinator.com/item?id=51032211",
+      "description": "Play Variant Daily, a free daily 3D Marvel trivia game where the rarest answer wins. 8 3D heroes, 40 prompts, Versus duels, Unlimited packs & leaderboards.",
+      "genre": "puzzle",
+      "ads": true,
+      "purchases": "unknown",
+      "added": "2026-12-24"
+    },
+    "reason": "Confirmar se roda no navegador"
+  },
+  {
+    "id": "51034227",
+    "author": "srvastav1",
+    "game": {
+      "title": "Where is this?",
+      "play_url": "https://leafers.in/where/",
+      "source_url": "https://news.ycombinator.com/item?id=51034227",
+      "description": "One photograph, a globe, three guesses. A new place every day.",
+      "genre": "puzzle",
+      "ads": "unknown",
+      "purchases": "unknown",
+      "added": "2026-12-24"
+    },
+    "reason": "Confirmar acesso gratuito"
+  },
+  {
+    "id": "51035412",
+    "author": "staticspb",
+    "game": {
+      "title": "Fly",
+      "play_url": "https://fly.by.vg/",
+      "source_url": "https://news.ycombinator.com/item?id=51035412",
+      "description": "Don’t get swatted. Explore a house through a fly’s eyes, dodge predators and raise a dynasty.",
+      "genre": "other",
+      "ads": "unknown",
+      "purchases": "unknown",
+      "added": "2026-12-24"
+    },
+    "reason": "Confirmar acesso gratuito"
+  },
+  {
+    "id": "51036124",
+    "author": "karimmaassen",
+    "game": {
+      "title": "Order of Magnitude",
+      "play_url": "https://order.ofmagnitu.de",
+      "source_url": "https://news.ycombinator.com/item?id=51036124",
+      "description": "How close can you get? Make six estimates and discover your daily score.",
+      "genre": "puzzle",
+      "ads": "unknown",
+      "purchases": "unknown",
+      "added": "2026-12-24"
+    },
+    "reason": "Confirmar acesso gratuito"
+  },
+  {
+    "id": "51036985",
+    "author": "tkachenko",
+    "game": {
+      "title": "AirlinesFun",
+      "play_url": "https://airlinesfun.com",
+      "source_url": "https://news.ycombinator.com/item?id=51036985",
+      "description": "A fun browser game: fly 37 real airliners from real airports, run your airline and share your plane-spotting photos.",
+      "genre": "other",
+      "ads": "unknown",
+      "purchases": "unknown",
+      "added": "2026-12-24"
+    },
+    "reason": "Confirmar acesso gratuito"
+  },
+  {
+    "id": "51038091",
+    "author": "covertunesfm",
+    "game": {
+      "title": "Turn family photos into a match-3 game",
+      "play_url": "https://giftwrappedgames.com/?demo",
+      "source_url": "https://news.ycombinator.com/item?id=51038091",
+      "description": "Make a matching game with family photos, voice messages and surprises. Play for free and send it as a gift for $9.99.",
+      "genre": "other",
+      "ads": "unknown",
+      "purchases": "unknown",
+      "added": "2026-12-24"
+    },
+    "reason": "Confirmar se roda no navegador"
+  },
+  {
+    "id": "51038433",
+    "author": "GodelNumbering",
+    "game": {
+      "title": "boardgames.run",
+      "play_url": "https://boardgames.run/",
+      "source_url": "https://news.ycombinator.com/item?id=51038433",
+      "description": "Play board games online with friends or computer opponents. Browse by player count and playing time, or join a room by code.",
+      "genre": "other",
+      "ads": "unknown",
+      "purchases": "unknown",
+      "added": "2026-12-24"
+    },
+    "reason": "Confirmar acesso gratuito"
+  },
+  {
+    "id": "51038853",
+    "author": "yksanjo",
+    "game": {
+      "title": "Blender + Bevy playground",
+      "play_url": "https://yksanjo.github.io/blender-bevy-playground/",
+      "source_url": "https://news.ycombinator.com/item?id=51038853",
+      "description": "Four small games built with Bevy, with levels made in Blender. Plays on phones and computers.",
+      "genre": "other",
+      "ads": "unknown",
+      "purchases": "unknown",
+      "added": "2026-12-24"
+    },
+    "reason": "Confirmar acesso gratuito"
+  },
+  {
+    "id": "51039215",
+    "author": "dschwede",
+    "game": {
+      "title": "Token Gobbler",
+      "play_url": "https://tokengobbler.vercel.app/",
+      "source_url": "https://news.ycombinator.com/item?id=51039215",
+      "description": "You are an AI. Gobble tokens, dodge prompt injections, survive rate limits — reach the Singularity. Playable in your browser.",
+      "genre": "other",
+      "ads": "unknown",
+      "purchases": "unknown",
+      "added": "2026-12-24"
+    },
+    "reason": "Confirmar acesso gratuito"
   }
 ]
