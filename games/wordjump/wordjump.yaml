@@ -1,0 +1,9 @@
+title: WordJump
+play_url: https://wordjump.fun/
+description: A free daily word ladder. Change one letter at a time to climb from the start word to the target word in as few steps as you can.
+genre: puzzle
+tags: [word-game, daily-puzzle, word-ladder]
+ai: [code]
+ads: false
+purchases: false
+added: 2026-12-24
