@@ -554,5 +554,65 @@
       "added": "2026-12-24"
     },
     "reason": "Confirmar acesso gratuito"
+  },
+  {
+    "id": "51043425",
+    "author": "sathvikchinnu",
+    "game": {
+      "title": "One More Trap",
+      "play_url": "https://onemoretrap.com/",
+      "source_url": "https://news.ycombinator.com/item?id=51043425",
+      "description": "Beat it. Make it worse. Send it to a friend.",
+      "genre": "other",
+      "ads": "unknown",
+      "purchases": "unknown",
+      "added": "2026-12-25"
+    },
+    "reason": "Confirmar acesso gratuito"
+  },
+  {
+    "id": "51046058",
+    "author": "prakhar897",
+    "game": {
+      "title": "Punchline",
+      "play_url": "https://punchline.softwaredesign.ing/",
+      "source_url": "https://news.ycombinator.com/item?id=51046058",
+      "description": "Free browser party game. No accounts, no downloads—just prompts, bad takes, and voting.",
+      "genre": "other",
+      "ads": "unknown",
+      "purchases": "unknown",
+      "added": "2026-12-25"
+    },
+    "reason": "Confirmar a mecânica e o objetivo"
+  },
+  {
+    "id": "51048456",
+    "author": "legocoder",
+    "game": {
+      "title": "pixelart.studio",
+      "play_url": "https://pixelart.studio/",
+      "source_url": "https://news.ycombinator.com/item?id=51048456",
+      "description": "Connect your coding agent and create consistent and beautiful pixel art games. Over MCP it gets a reference book to look things up in; how it builds is up to it.",
+      "genre": "other",
+      "ads": "unknown",
+      "purchases": "unknown",
+      "added": "2026-12-25"
+    },
+    "reason": "Confirmar acesso gratuito"
+  },
+  {
+    "id": "51048774",
+    "author": "hamidze",
+    "game": {
+      "title": "Play 10 Free Brain Games in Your Browser",
+      "play_url": "https://stikastudio.com/myrin/games",
+      "source_url": "https://news.ycombinator.com/item?id=51048774",
+      "description": "Play 10 MyRin brain games free in your browser, no account: memory, reaction speed, math, logic and word puzzles. The full app has 36 games and is free to download on iOS and Android.",
+      "genre": "puzzle",
+      "ads": "unknown",
+      "purchases": "unknown",
+      "added": "2026-12-25"
+    },
+    "reason": "Confirmar a mecânica e o objetivo"
   }
 ]
