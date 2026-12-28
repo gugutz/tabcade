@@ -1,0 +1,13 @@
+title: "Hammer of the War God: Darkness Revived"
+play_url: https://xianliflc.github.io/java_port_games/zhanshen/play/index.en.html
+page_url: https://xianliflc.github.io/java_port_games/zhanshen/index.en.html
+description: "Unofficial port of an old Chinese Java phone game, an action RPG. Preview of a port in progress, Chinese text only."
+genre: rpg
+tags: [j2me, fan-port, retro]
+multiplayer: none
+ai: [code]
+ads: false
+purchases: false
+needs: ""
+stage: alpha
+added: 2026-12-28
