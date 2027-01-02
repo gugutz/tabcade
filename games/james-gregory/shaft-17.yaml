@@ -1,0 +1,14 @@
+title: Shaft 17
+play_url: https://elevatorhorror.com/
+description: Short browser elevator horror game set at floor B50 of Shaft 17. Inspect approaching night-shift workers' eyes and mouth at the elevator gate and choose Admit or Close across 50 floors, with 15 rescue drills and multiple endings.
+genre: adventure
+tags: [horror, observation, spot-the-difference, indie, short]
+mobile: true
+multiplayer: none
+ai: [code, art, audio, text]
+ads: false
+purchases: false
+needs: ""
+stage: "1.0"
+cover: shaft-17.png
+added: 2027-01-01
