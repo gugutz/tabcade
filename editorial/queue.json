@@ -1231,5 +1231,20 @@
       "added": "2027-01-01"
     },
     "reason": "Confirmar acesso gratuito"
+  },
+  {
+    "id": "51151699",
+    "author": "dptrsa",
+    "game": {
+      "title": "CROSSBAR LEGENDS",
+      "play_url": "https://crossbarlegends.com/",
+      "source_url": "https://news.ycombinator.com/item?id=51151699",
+      "description": "Free 1990s 16-bit 5v5 arcade hockey in your browser. 8 franchises, 2P local multiplayer, on-ice fights, slow-mo goal replays, and the Crossbar Cup Playoffs.",
+      "genre": "other",
+      "ads": "unknown",
+      "purchases": "unknown",
+      "added": "2027-01-02"
+    },
+    "reason": "Confirmar a mecânica e o objetivo"
   }
 ]
